@@ -301,7 +301,7 @@ details.adv[open] summary::before{content:"▾ "}
         <div class="eyebrow" id="eyebrow">교사 도우미</div>
         <h1 id="title">교사 도우미</h1>
       </div>
-      <button class="syncpill" id="syncPill" type="button" hidden>이 기기에만 저장</button>
+      <button class="syncpill" id="syncPill" type="button" data-sync-connect hidden>이 기기에만 저장</button>
     </div>
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="home" aria-selected="true">홈</button>
@@ -417,7 +417,7 @@ details.adv[open] summary::before{content:"▾ "}
     <div id="syncBox">
       <p class="hint" style="margin-top:0" id="syncText">—</p>
       <div class="actions" style="margin-top:8px">
-        <button class="btn primary" id="btnConnect" type="button">구글 계정으로 연결</button>
+        <button class="btn primary" id="btnConnect" type="button" data-sync-connect>구글 계정으로 연결</button>
         <button class="btn" id="btnSyncNow" type="button" hidden>지금 동기화</button>
         <button class="btn danger sm" id="btnDisconnect" type="button" hidden>연결 끊기</button>
       </div>
@@ -1418,7 +1418,7 @@ function renderTT(){
 var SYNC_TEXT={
   unconfigured:"이 사이트에는 구글 연결이 설정되지 않았습니다. 기록은 이 기기에만 저장됩니다.",
   off:"기록은 지금 이 기기에만 있습니다. 구글 계정을 연결하면 선생님 드라이브의 <b>교사도우미</b> 폴더에 저장되고, 폰과 PC에서 같은 기록을 봅니다. 이 사이트 운영자는 그 파일을 볼 수 없습니다.",
-  expired:"구글 연결이 잠시 끊겼습니다(1시간마다). <b>다시 연결</b>을 누르면 이어서 동기화합니다. 그동안의 기록은 이 기기에 저장돼 있습니다.",
+  expired:"구글 연결이 잠시 끊겼습니다(1시간마다). 화면을 아무 곳이나 누르면 구글 창이 잠깐 떴다가 닫히면서 저절로 다시 연결됩니다. 안 되면 <b>다시 연결</b>을 눌러 주세요. 그동안의 기록은 이 기기에 저장돼 있습니다.",
   syncing:"동기화 중…",
   ok:"구글 드라이브와 동기화됐습니다.",
   error:"동기화하지 못했습니다. 기록은 이 기기에 저장돼 있습니다."

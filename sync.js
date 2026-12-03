@@ -17,6 +17,8 @@
   var SCOPE = "https://www.googleapis.com/auth/drive.file"; // 이 앱이 만든 파일만 접근
   var TOKEN_KEY = "th_drive_token";
   var ON_KEY = "th_drive_on";
+  var EMAIL_KEY = "th_drive_email"; // 자동 재연결 때 계정 고르기 창을 건너뛰려고 기억
+  var RENEW_BEFORE = 10 * 60000;    // 만료 10분 전부터는 화면을 누를 때 미리 새 열쇠를 받는다
   var BLOCKS = ["cfg", "roster", "timetable"];
 
   /* ---------- 고친 시각 찍기 ---------- */
@@ -78,7 +80,8 @@
 
   /* ---------- 구글 드라이브 ---------- */
   var cfg = global.TH_CONFIG || {};
-  var tokenClient = null, token = null, fileId = null;
+  var tokenClient = null, token = null, tokenExp = 0, fileId = null;
+  var pending = null, failedAt = 0;
   var hooks = { get: null, set: null, status: function () {} };
   var chain = Promise.resolve(), timer = null, lastStatus = "";
 
@@ -88,14 +91,17 @@
   function loadToken() {
     try {
       var t = JSON.parse(localStorage.getItem(TOKEN_KEY) || "null");
-      if (t && t.exp > now() + 60000) return t.v;
+      if (t && t.exp > now() + 60000) { tokenExp = t.exp; return t.v; }
     } catch (e) {}
     return null;
   }
   function saveToken(v, sec) {
     token = v;
-    try { localStorage.setItem(TOKEN_KEY, JSON.stringify({ v: v, exp: now() + (sec || 3600) * 1000 })); } catch (e) {}
+    tokenExp = now() + (sec || 3600) * 1000;
+    try { localStorage.setItem(TOKEN_KEY, JSON.stringify({ v: v, exp: tokenExp })); } catch (e) {}
   }
+  function dropToken() { token = null; tokenExp = 0; try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
+  function tokenValid() { return !!token && tokenExp > now() + 60000; }
 
   function gisReady() {
     return new Promise(function (res, rej) {
@@ -112,7 +118,7 @@
     var h = { Authorization: "Bearer " + token };
     if (type) h["Content-Type"] = type;
     return fetch(url, { method: method, headers: h, body: body }).then(function (r) {
-      if (r.status === 401) { token = null; localStorage.removeItem(TOKEN_KEY); throw Object.assign(new Error("로그인이 만료됐습니다"), { auth: true }); }
+      if (r.status === 401) { dropToken(); throw Object.assign(new Error("로그인이 만료됐습니다"), { auth: true }); }
       if (!r.ok) return r.text().then(function (t) { throw new Error("드라이브 오류 " + r.status + ": " + t.slice(0, 120)); });
       return r;
     });
@@ -148,6 +154,7 @@
   }
 
   function syncOnce() {
+    if (token && !tokenValid()) dropToken();
     if (!token) token = loadToken();
     if (!token) { setStatus(localStorage.getItem(ON_KEY) ? "expired" : "off"); return Promise.resolve(); }
     setStatus("syncing");
@@ -173,6 +180,63 @@
 
   function sync() { chain = chain.then(syncOnce, syncOnce); return chain; }
 
+  /* ---------- 열쇠(토큰) 받기 ----------
+   * 구글은 서버 없는 웹앱에 1시간짜리 열쇠만 준다. 그래서
+   *  - 한 번 허용한 뒤에는 prompt:"" + 계정 힌트로 다시 요청하면 창이 잠깐 떴다가 저절로 닫힌다.
+   *  - 브라우저는 "사용자가 누른 순간"에만 그 창을 허락하므로, 만료됐거나 곧 만료될 때
+   *    화면을 아무 데나 누르는 순간에 조용히 새 열쇠를 받는다 (renewOnTap). */
+  function initClient() {
+    if (tokenClient || !(global.google && google.accounts && google.accounts.oauth2)) return tokenClient;
+    tokenClient = google.accounts.oauth2.initTokenClient({ client_id: cfg.GOOGLE_CLIENT_ID, scope: SCOPE, callback: function () {} });
+    return tokenClient;
+  }
+
+  function rememberEmail() {
+    return api("GET", "https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)")
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j.user && j.user.emailAddress) localStorage.setItem(EMAIL_KEY, j.user.emailAddress); })
+      .catch(function () {});
+  }
+
+  /* 반드시 사용자가 누른 이벤트 안에서 (기다리지 않고) 불러야 창이 막히지 않는다. */
+  function requestToken(first) {
+    if (pending) return pending;
+    var tc = initClient();
+    if (!tc) return Promise.reject(new Error("구글 로그인 스크립트를 아직 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요"));
+    pending = new Promise(function (res, rej) {
+      tc.callback = function (r) {
+        if (r.error) return rej(new Error(r.error_description || r.error));
+        saveToken(r.access_token, r.expires_in);
+        localStorage.setItem(ON_KEY, "1");
+        failedAt = 0;
+        if (!localStorage.getItem(EMAIL_KEY)) rememberEmail();
+        sync().then(res);
+      };
+      tc.error_callback = function (e) {
+        rej(new Error(e && e.type === "popup_closed" ? "로그인 창을 닫았습니다" : e && e.type === "popup_failed_to_open" ? "로그인 창이 막혔습니다. 팝업 허용 후 다시 눌러 주세요" : "로그인하지 못했습니다"));
+      };
+      var opt = { prompt: first ? "consent" : "" };
+      var email = localStorage.getItem(EMAIL_KEY);
+      if (email && !first) { opt.login_hint = email; }
+      tc.requestAccessToken(opt);
+    }).then(function (v) { pending = null; return v; }, function (e) { pending = null; failedAt = now(); throw e; });
+    return pending;
+  }
+
+  function needRenew() {
+    if (!enabled() || !localStorage.getItem(ON_KEY) || pending) return false;
+    if (failedAt && now() - failedAt < 2 * 60000) return false; // 방금 실패했으면 2분은 다시 띄우지 않는다
+    return !token || tokenExp - now() < RENEW_BEFORE;
+  }
+
+  function renewOnTap(ev) {
+    if (!needRenew()) return;
+    // 연결 버튼을 누른 경우는 그 버튼이 직접 처리한다
+    var t = ev.target;
+    if (t && t.closest && t.closest("[data-sync-connect]")) return;
+    requestToken(false).catch(function (e) { setStatus("expired", e.message); });
+  }
+
   var TH_SYNC = {
     stamp: stamp,
     merge: merge,
@@ -183,8 +247,15 @@
       if (!enabled()) { setStatus("unconfigured"); return; }
       token = loadToken();
       if (token) sync(); else setStatus(localStorage.getItem(ON_KEY) ? "expired" : "off");
-      document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && token) sync(); });
-      setInterval(function () { if (document.visibilityState === "visible" && token) sync(); }, 60000);
+      document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") sync(); });
+      setInterval(function () { if (document.visibilityState === "visible") sync(); }, 60000);
+      // 만료됐거나 곧 만료될 때, 화면을 누르는 순간 조용히 다시 연결
+      document.addEventListener("pointerdown", renewOnTap, true);
+      document.addEventListener("keydown", renewOnTap, true);
+      gisReady().then(function () {
+        initClient();
+        if (token && localStorage.getItem(ON_KEY) && !localStorage.getItem(EMAIL_KEY)) rememberEmail();
+      }).catch(function () {});
     },
     /* 저장할 때마다 부른다. 잠깐 모았다가 한 번에 올린다. */
     changed: function () {
@@ -196,24 +267,15 @@
     /* 버튼을 눌렀을 때만 부른다 (팝업이 막히지 않게). */
     connect: function () {
       if (!enabled()) return Promise.reject(new Error("구글 연결이 아직 설정되지 않았습니다 (config.js)"));
-      return gisReady().then(function () {
-        return new Promise(function (res, rej) {
-          tokenClient = tokenClient || google.accounts.oauth2.initTokenClient({ client_id: cfg.GOOGLE_CLIENT_ID, scope: SCOPE, callback: function () {} });
-          tokenClient.callback = function (r) {
-            if (r.error) return rej(new Error(r.error_description || r.error));
-            saveToken(r.access_token, r.expires_in);
-            localStorage.setItem(ON_KEY, "1");
-            sync().then(res);
-          };
-          tokenClient.error_callback = function (e) { rej(new Error(e && e.type === "popup_closed" ? "로그인 창을 닫았습니다" : "로그인하지 못했습니다")); };
-          tokenClient.requestAccessToken({ prompt: localStorage.getItem(ON_KEY) ? "" : "consent" });
-        });
-      });
+      failedAt = 0;
+      var first = !localStorage.getItem(ON_KEY);
+      if (initClient()) return requestToken(first);
+      return gisReady().then(function () { return requestToken(first); });
     },
     disconnect: function () {
       try { if (token && global.google) google.accounts.oauth2.revoke(token, function () {}); } catch (e) {}
-      token = null; fileId = null;
-      localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(ON_KEY);
+      dropToken(); fileId = null;
+      localStorage.removeItem(ON_KEY); localStorage.removeItem(EMAIL_KEY);
       setStatus("off");
     }
   };
