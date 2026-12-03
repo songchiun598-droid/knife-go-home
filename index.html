@@ -1,0 +1,1527 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1E4C6E">
+<meta name="teacher-helper" content="1">
+<title>교사 도우미</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="config.js"></script>
+<script src="sync.js"></script>
+<script src="neis.js"></script>
+<script async defer src="https://accounts.google.com/gsi/client"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --paper:#F1F3EE; --surface:#FCFCFA; --surface-2:#E7EAE3;
+  --ink:#161B20; --ink-soft:#5A646D; --ink-faint:#8B949C;
+  --rule:#D6DAD2; --rule-strong:#B9BFB6;
+  --navy:#1E4C6E; --navy-ink:#FFFFFF;
+  --absent:#B23A30; --late:#A06B08; --early:#6B4C9A; --cut:#2C6E6A;
+  --absent-t:#F4E2DF; --late-t:#F5EBD8; --early-t:#EDE7F4; --cut-t:#DFEDEB;
+  --ok:#2E6A4E; --ok-t:#DFEDE5;
+  --warn:#A06B08; --warn-t:#F5EBD8;
+  --shadow:0 1px 2px rgba(22,27,32,.06),0 10px 28px rgba(22,27,32,.09);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#13171A; --surface:#1B2024; --surface-2:#242A2F;
+  --ink:#E9EBE6; --ink-soft:#98A2AA; --ink-faint:#6C767E;
+  --rule:#2C3338; --rule-strong:#3C444A;
+  --navy:#77AFD4; --navy-ink:#0D1418;
+  --absent:#DE6D5D; --late:#D5A343; --early:#A88FD4; --cut:#5FB3AC;
+  --absent-t:#33211E; --late-t:#322915; --early-t:#272132; --cut-t:#172A29;
+  --ok:#63B48D; --ok-t:#17281F;
+  --warn:#D5A343; --warn-t:#322915;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.45);
+}}
+:root[data-theme="dark"]{
+  --paper:#13171A; --surface:#1B2024; --surface-2:#242A2F;
+  --ink:#E9EBE6; --ink-soft:#98A2AA; --ink-faint:#6C767E;
+  --rule:#2C3338; --rule-strong:#3C444A;
+  --navy:#77AFD4; --navy-ink:#0D1418;
+  --absent:#DE6D5D; --late:#D5A343; --early:#A88FD4; --cut:#5FB3AC;
+  --absent-t:#33211E; --late-t:#322915; --early-t:#272132; --cut-t:#172A29;
+  --ok:#63B48D; --ok-t:#17281F;
+  --warn:#D5A343; --warn-t:#322915;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+/* 단독 파일로 열어도 숨김이 확실히 먹도록 — .scrim 등 display 지정 요소가 [hidden]을 덮는 것을 막는다 */
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"IBM Plex Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;
+  font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 40px}
+
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);
+  margin:0 -16px;padding:12px 16px 0}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--ink-faint)}
+.tabs{display:flex;gap:2px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{background:none;border:none;border-bottom:2px solid transparent;flex:none;
+  padding:9px 12px;font-size:14px;font-weight:500;color:var(--ink-soft)}
+/* 동기화 표시 */
+.syncpill{flex:none;border:1px solid var(--rule-strong);background:var(--surface);border-radius:14px;
+  padding:5px 11px;font-size:11.5px;font-weight:600;color:var(--ink-soft);white-space:nowrap}
+.syncpill[data-s="ok"]{border-color:var(--ok);color:var(--ok);background:var(--ok-t)}
+.syncpill[data-s="expired"],.syncpill[data-s="error"]{border-color:var(--absent);color:var(--absent);background:var(--absent-t)}
+/* 홈 */
+.hello{margin:18px 0 4px;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.hello-sub{font-size:13px;color:var(--ink-soft)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.stat{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:11px 8px;text-align:center}
+.stat b{display:block;font-family:"IBM Plex Mono",monospace;font-size:22px;font-weight:600}
+.stat span{font-size:11.5px;color:var(--ink-soft)}
+.stat.결석 b{color:var(--absent)}.stat.지각 b{color:var(--late)}.stat.조퇴 b{color:var(--early)}.stat.결과 b{color:var(--cut)}
+.ttday{display:flex;flex-direction:column;gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:7px;overflow:hidden}
+.ttday div{display:flex;gap:12px;padding:10px 13px;background:var(--surface);font-size:14.5px}
+.ttday div.now{background:var(--ok-t)}
+.ttday .p{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink-faint);width:42px;flex:none;padding-top:2px}
+/* 시간표 */
+.tt{table-layout:fixed;min-width:420px}
+.tt td{padding:0}
+.tt td input{width:100%;border:none;background:none;text-align:center;padding:12px 4px;font:inherit;font-size:13.5px;color:var(--ink)}
+.tt td input:focus{background:var(--surface-2);outline:none}
+.tt th:first-child{width:44px}
+.tt td.today,.tt th.today{background:var(--ok-t)}
+/* 나이스 계획 */
+.plan{margin-top:10px}
+.plan h4{margin:16px 0 6px;font-size:13.5px}
+.plan table{font-size:12.5px}
+.plan table td,.plan table th{white-space:normal;text-align:left;vertical-align:top;padding:7px 6px;word-break:keep-all}
+.plan table td:nth-child(-n+4){white-space:nowrap}
+.brand>div{min-width:0}
+.brand .eyebrow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plan .flag{color:var(--absent);font-size:12px}
+.tabs button[aria-selected="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--navy)}
+.tabs .badge{display:inline-block;margin-left:5px;min-width:17px;padding:1px 5px;border-radius:9px;
+  background:var(--absent);color:#fff;font-size:10.5px;font-weight:700;line-height:1.45;
+  font-family:"IBM Plex Mono",monospace}
+.tabs .badge.zero{display:none}
+
+.datebar{display:flex;align-items:center;gap:8px;margin:16px 0 4px}
+.datebar input[type=date],.datebar input[type=month]{flex:1;padding:9px 11px;font:inherit;font-size:15px;
+  background:var(--surface);color:var(--ink);border:1px solid var(--rule-strong);border-radius:6px}
+.nav{border:1px solid var(--rule-strong);background:var(--surface);border-radius:6px;
+  padding:9px 13px;font-size:15px;line-height:1;color:var(--ink-soft)}
+.nav:hover{background:var(--surface-2);color:var(--ink)}
+.daysum{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px;font-size:12.5px;color:var(--ink-soft)}
+.daysum b{font-weight:600;color:var(--ink)}
+
+.section-label{display:flex;align-items:center;gap:10px;margin:20px 0 9px;
+  font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink-faint)}
+.section-label::after{content:"";flex:1;height:1px;background:var(--rule)}
+
+.rows{display:flex;flex-direction:column;gap:1px;background:var(--rule);
+  border:1px solid var(--rule);border-radius:7px;overflow:hidden}
+.row{display:flex;align-items:stretch;background:var(--surface);border-left:3px solid transparent}
+.rowmain{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:11px 13px;
+  background:none;border:none;text-align:left}
+.rowmain:hover{background:var(--surface-2)}
+.docbtn{flex:none;align-self:center;margin:0 11px 0 6px;padding:7px 12px;border-radius:14px;
+  font-size:11.5px;font-weight:600;white-space:nowrap;
+  background:var(--absent-t);color:var(--absent);border:1px solid var(--absent)}
+.docbtn.done{background:var(--ok-t);color:var(--ok);border-color:var(--ok)}
+.row .n{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink-faint);width:22px;flex:none;text-align:right}
+.row .nm{font-size:15.5px;font-weight:600;width:66px;flex:none;word-break:keep-all}
+.row .mid{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.row .memo{font-size:12px;color:var(--ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.row[data-t="결석"]{border-left-color:var(--absent)}
+.row[data-t="지각"]{border-left-color:var(--late)}
+.row[data-t="조퇴"]{border-left-color:var(--early)}
+.row[data-t="결과"]{border-left-color:var(--cut)}
+
+.chip{display:inline-block;padding:3px 9px;border-radius:12px;font-size:11.5px;font-weight:600;
+  border:1px solid transparent;white-space:nowrap}
+.chip.결석{background:var(--absent-t);color:var(--absent);border-color:var(--absent)}
+.chip.지각{background:var(--late-t);color:var(--late);border-color:var(--late)}
+.chip.조퇴{background:var(--early-t);color:var(--early);border-color:var(--early)}
+.chip.결과{background:var(--cut-t);color:var(--cut);border-color:var(--cut)}
+.chip.plain{background:var(--surface-2);color:var(--ink-soft);border-color:var(--rule-strong);font-weight:500}
+.chip.doc{background:var(--warn-t);color:var(--warn);border-color:var(--warn)}
+.chip.doc.over{background:var(--absent-t);color:var(--absent);border-color:var(--absent)}
+.chip.doc.done{background:var(--ok-t);color:var(--ok);border-color:var(--ok)}
+.dash{font-size:13px;color:var(--ink-faint)}
+
+.empty{border:1px dashed var(--rule-strong);border-radius:7px;padding:26px 18px;
+  text-align:center;color:var(--ink-soft);font-size:13.5px}
+
+/* 첫 사용 안내 */
+.welcome{border:1px solid var(--navy);background:var(--surface);border-radius:8px;
+  padding:18px 17px;margin-top:18px}
+.welcome h2{margin:0 0 6px;font-size:16.5px;font-weight:700}
+.welcome p{margin:0 0 4px;font-size:13.5px;color:var(--ink-soft);line-height:1.6}
+.welcome ol{margin:10px 0 0;padding-left:20px;font-size:13.5px;color:var(--ink-soft);line-height:1.75}
+.welcome .btn{margin-top:14px;width:100%}
+
+/* 시트 */
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(10,14,17,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:720px;max-height:93vh;display:flex;flex-direction:column;
+  background:var(--paper);border-radius:14px 14px 0 0;box-shadow:var(--shadow);overflow:hidden}
+.sheet-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:15px 16px 12px;border-bottom:1px solid var(--rule);flex:none}
+.sheet-hd h2{margin:0;font-size:17px;font-weight:700}
+.sheet-hd p{margin:2px 0 0;font-size:12.5px;color:var(--ink-soft)}
+.x{background:none;border:none;font-size:22px;line-height:1;color:var(--ink-soft);padding:4px 8px;border-radius:6px}
+.x:hover{background:var(--surface-2)}
+.sheet-bd{padding:14px 16px calc(22px + env(safe-area-inset-bottom));overflow-y:auto}
+
+.fld{display:block;margin-top:15px}
+.fld > span{display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:6px}
+.seg{display:flex;border:1px solid var(--rule-strong);border-radius:6px;overflow:hidden;background:var(--surface)}
+.seg button{flex:1;border:none;background:none;padding:10px 4px;font-size:13.5px;font-weight:500;color:var(--ink-soft);border-right:1px solid var(--rule)}
+.seg button:last-child{border-right:none}
+.seg button[aria-pressed="true"]{background:var(--navy);color:var(--navy-ink);font-weight:700}
+.seg.tone button[aria-pressed="true"][data-v="결석"]{background:var(--absent);color:#fff}
+.seg.tone button[aria-pressed="true"][data-v="지각"]{background:var(--late);color:#fff}
+.seg.tone button[aria-pressed="true"][data-v="조퇴"]{background:var(--early);color:#fff}
+.seg.tone button[aria-pressed="true"][data-v="결과"]{background:var(--cut);color:#fff}
+input[type=text],input[type=number],select,textarea{width:100%;padding:10px 11px;font:inherit;font-size:14.5px;
+  background:var(--surface);color:var(--ink);border:1px solid var(--rule-strong);border-radius:6px}
+textarea{min-height:62px;resize:vertical}
+textarea.paste{min-height:140px;font-family:"IBM Plex Mono",monospace;font-size:12.5px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.hint{font-size:12px;color:var(--ink-faint);margin-top:7px;line-height:1.55}
+.toggle{display:flex;align-items:center;gap:10px;padding:11px 13px;background:var(--surface);
+  border:1px solid var(--rule-strong);border-radius:6px;margin-top:10px;width:100%;text-align:left}
+.toggle .sw{width:40px;height:23px;border-radius:12px;background:var(--rule-strong);flex:none;position:relative;transition:background .15s}
+.toggle .sw::after{content:"";position:absolute;top:2.5px;left:2.5px;width:18px;height:18px;border-radius:50%;
+  background:#fff;transition:transform .15s}
+.toggle[aria-pressed="true"] .sw{background:var(--ok)}
+.toggle[aria-pressed="true"] .sw::after{transform:translateX(17px)}
+.toggle .lbl{flex:1;font-size:14px;font-weight:500}
+.toggle .sub{display:block;font-size:11.5px;color:var(--ink-faint);font-weight:400;margin-top:1px}
+
+.btn{border:1px solid var(--rule-strong);background:var(--surface);border-radius:6px;
+  padding:12px 16px;font-size:15px;font-weight:600}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:var(--navy-ink)}
+.btn.danger{background:none;border-color:var(--absent);color:var(--absent)}
+.btn.sm{padding:9px 12px;font-size:13px}
+.actions{display:flex;gap:8px;margin-top:18px}
+.actions .btn{flex:1}
+
+/* 서류 카드 */
+.doccard{display:flex;align-items:center;gap:11px;padding:12px 13px;background:var(--surface);
+  border:1px solid var(--rule);border-left:3px solid var(--warn);border-radius:6px;margin-top:8px}
+.doccard.over{border-left-color:var(--absent)}
+.doccard.done{border-left-color:var(--ok);opacity:.7}
+.doccard .info{flex:1;min-width:0}
+.doccard .top{font-size:15px;font-weight:600}
+.doccard .sub{font-size:12px;color:var(--ink-soft);margin-top:2px}
+.dday{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:500;
+  padding:5px 9px;border-radius:5px;background:var(--warn-t);color:var(--warn);white-space:nowrap}
+.dday.over{background:var(--absent-t);color:var(--absent)}
+.dday.done{background:var(--ok-t);color:var(--ok)}
+.mini{border:1px solid var(--rule-strong);background:var(--surface);border-radius:5px;
+  padding:8px 11px;font-size:12.5px;white-space:nowrap}
+
+/* 월말 표 */
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:7px;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13px;background:var(--surface)}
+th,td{padding:7px 9px;text-align:center;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{background:var(--surface-2);font-weight:600;font-size:11.5px;color:var(--ink-soft);position:sticky;top:0}
+td.nm,th.nm{text-align:left;font-weight:600}
+td.z{color:var(--ink-faint)}
+td.v{font-family:"IBM Plex Mono",monospace;font-weight:600}
+tbody tr:last-child td{border-bottom:none}
+.grp{border-left:1px solid var(--rule-strong)}
+
+.docalert{margin:16px 0 0;border:1px solid var(--absent);background:var(--absent-t);
+  border-radius:7px;padding:11px 13px}
+.docalert h3{margin:0;font-size:13px;font-weight:700;color:var(--absent)}
+.dal{display:flex;align-items:center;gap:10px;padding:9px 0 0;margin-top:9px;
+  border-top:1px solid var(--absent)}
+.dal .who{flex:1;min-width:0}
+.dal .who b{font-size:14.5px;font-weight:600}
+.dal .who span{display:block;font-size:11.5px;color:var(--ink-soft);margin-top:1px}
+.dal button{flex:none;padding:7px 13px;border-radius:6px;font-size:12.5px;font-weight:600;
+  background:var(--surface);border:1px solid var(--absent);color:var(--absent)}
+.dal button.ghost,.mini.ghost{border-color:var(--rule-strong);color:var(--ink-soft)}
+.doccard .btns{display:flex;gap:6px;flex:none}
+details.adv{margin-top:18px;border-top:1px solid var(--rule);padding-top:6px}
+details.adv summary{cursor:pointer;font-size:12.5px;color:var(--ink-faint);padding:8px 0;list-style:none}
+details.adv summary::-webkit-details-marker{display:none}
+details.adv summary::before{content:"▸ ";font-size:11px}
+details.adv[open] summary::before{content:"▾ "}
+.periods{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px}
+.periods button{padding:12px 4px;border:1px solid var(--rule-strong);background:var(--surface);
+  border-radius:6px;font-size:14px;font-weight:500;color:var(--ink-soft)}
+.periods button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);
+  color:var(--navy-ink);font-weight:700}
+.daysetting{display:flex;align-items:center;gap:8px;margin:16px 0 2px;padding:10px 13px;
+  background:var(--surface);border:1px solid var(--rule);border-radius:6px;
+  font-size:13px;color:var(--ink-soft);flex-wrap:wrap}
+.daysetting input{width:58px;flex:none;padding:6px 8px;font-size:14px;text-align:center}
+.notice{display:flex;gap:10px;padding:12px 13px;border-radius:6px;margin-top:12px;
+  background:var(--absent-t);border:1px solid var(--absent);font-size:13px;line-height:1.55}
+.notice.ok{background:var(--ok-t);border-color:var(--ok)}
+/* 확인 창 (아티팩트에서는 confirm()이 항상 false라 직접 만든다) */
+.scrim.center{align-items:center;padding:16px;z-index:50}
+.sheet.dlg{max-width:400px;border-radius:12px}
+#cfMsg{margin:4px 0 0;font-size:15px;line-height:1.6;white-space:pre-line}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:14px;z-index:60;
+  background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:20px;
+  font-size:13px;font-weight:500;box-shadow:var(--shadow);max-width:calc(100% - 32px);text-align:center}
+
+/* 명단 */
+.rlist{display:flex;flex-direction:column;gap:1px;margin-top:10px;border:1px solid var(--rule);
+  border-radius:7px;overflow:hidden;background:var(--rule)}
+.ritem{display:flex;align-items:center;gap:11px;padding:9px 12px;background:var(--surface)}
+.ritem .rno{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink-faint);
+  width:26px;flex:none;text-align:right}
+.ritem .rname{flex:1;font-size:15px;font-weight:600}
+.ritem .cnt{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--ink-faint)}
+.ritem .del{background:none;border:none;color:var(--ink-faint);font-size:17px;padding:3px 7px;border-radius:5px}
+.ritem .del:hover{background:var(--absent-t);color:var(--absent)}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div>
+        <div class="eyebrow" id="eyebrow">교사 도우미</div>
+        <h1 id="title">교사 도우미</h1>
+      </div>
+      <button class="syncpill" id="syncPill" type="button" hidden>이 기기에만 저장</button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="home" aria-selected="true">홈</button>
+      <button role="tab" data-tab="day" aria-selected="false">출결</button>
+      <button role="tab" data-tab="doc" aria-selected="false">서류<span class="badge zero" id="docBadge">0</span></button>
+      <button role="tab" data-tab="tt" aria-selected="false">시간표</button>
+      <button role="tab" data-tab="month" aria-selected="false">월말·나이스</button>
+      <button role="tab" data-tab="set" aria-selected="false">설정</button>
+    </div>
+  </header>
+
+  <!-- 홈 -->
+  <section id="paneHome">
+    <div class="hello" id="hello">안녕하세요, 선생님</div>
+    <div class="hello-sub" id="helloSub">—</div>
+    <div class="stats" id="homeStats"></div>
+    <div class="actions" style="margin-top:12px"><button class="btn primary" id="goDay" type="button">오늘 출결 입력하기</button></div>
+    <div class="docalert" id="homeDoc" hidden></div>
+    <div class="section-label">오늘 시간표</div>
+    <div id="homeTT"></div>
+    <div class="section-label">오늘 출결</div>
+    <div id="homeAtt"></div>
+  </section>
+
+  <!-- 시간표 -->
+  <section id="paneTT" hidden>
+    <p class="hint" style="margin-top:16px">칸을 눌러 과목(반)을 적으세요. 칸에서 나가면 저장됩니다. 교시 수는 설정의 <b>하루 최대 교시 수</b>를 따릅니다.</p>
+    <div class="tablewrap"><table class="tt" id="ttTable"></table></div>
+  </section>
+
+  <!-- 오늘 -->
+  <section id="paneDay" hidden>
+    <div class="welcome" id="welcome" hidden>
+      <h2>처음이시죠? 1분이면 됩니다</h2>
+      <p>매일 출결을 찍어두고, 병결 서류 안 낸 학생을 놓치지 않게 챙기고, 월말에 엑셀로 뽑고 나이스 입력까지 돕는 도구입니다.</p>
+      <ol>
+        <li><b>설정</b>에서 학교·학년·반을 넣습니다</li>
+        <li>엑셀이나 NEIS 명렬표에서 <b>번호와 이름을 복사해 붙여넣습니다</b></li>
+        <li>끝. 아침마다 학생을 눌러 출결만 찍으면 됩니다</li>
+      </ol>
+      <button class="btn primary" id="goSetup" type="button">설정으로 가기</button>
+    </div>
+    <div class="docalert" id="docAlert" hidden></div>
+    <div id="dayBody">
+      <div class="datebar">
+        <button class="nav" id="prevDay" type="button" aria-label="이전 날">◀</button>
+        <input type="date" id="theDate">
+        <button class="nav" id="nextDay" type="button" aria-label="다음 날">▶</button>
+        <button class="nav" id="todayBtn" type="button">오늘</button>
+      </div>
+      <div class="daysum" id="daysum">—</div>
+      <div class="section-label">학생을 눌러 출결을 입력하세요</div>
+      <div class="rows" id="dayRows"></div>
+      <p class="hint">아무것도 입력하지 않은 학생은 <b>출석</b>으로 봅니다. 사유를 <b>질병</b>으로 고르면 서류 대상이 자동으로 잡히고, 이름 옆 <b>서류 안받음</b>을 누르면 바로 받음 처리됩니다.</p>
+    </div>
+  </section>
+
+  <!-- 서류 -->
+  <section id="paneDoc" hidden>
+    <div class="section-label">아직 안 낸 서류</div>
+    <div id="docPending"></div>
+    <div class="section-label">받은 서류</div>
+    <div id="docDone"></div>
+  </section>
+
+  <!-- 월말 -->
+  <section id="paneMonth" hidden>
+    <div class="datebar">
+      <button class="nav" id="prevMon" type="button" aria-label="이전 달">◀</button>
+      <input type="month" id="theMonth">
+      <button class="nav" id="nextMon" type="button" aria-label="다음 달">▶</button>
+    </div>
+    <div class="actions" style="margin-top:10px">
+      <button class="btn primary" id="btnXlsx" type="button">이 달 엑셀로 내보내기</button>
+    </div>
+    <p class="hint">엑셀 파일에 <b>월별집계</b>와 <b>일자별내역</b> 두 개의 시트가 들어갑니다. NEIS 입력하면서 옆에 띄워두고 보세요.</p>
+    <div id="monthNotice"></div>
+    <div class="section-label">학생별 집계</div>
+    <div class="tablewrap"><table id="monthTable"></table></div>
+    <div class="section-label">일자별 내역</div>
+    <div class="rows" id="monthRows"></div>
+
+    <div class="section-label">나이스 일일출결 입력</div>
+    <div class="row2">
+      <label class="fld" style="margin-top:0"><span>시작일</span><input type="date" id="neisFrom"></label>
+      <label class="fld" style="margin-top:0"><span>종료일</span><input type="date" id="neisTo"></label>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btnPlan" type="button">입력 계획 보기</button>
+      <button class="btn primary" id="btnSendExt" type="button">확장 프로그램으로 보내기</button>
+    </div>
+    <p class="hint" id="extHint">크롬 확장 프로그램 <b>교사 도우미 - 나이스 입력</b>이 설치돼 있으면, 보낸 뒤 나이스 일일출결관리 화면에서 오른쪽 아래 창으로 입력합니다. [저장]과 [출결마감]은 선생님이 직접 누릅니다.</p>
+    <div class="plan" id="planBox"></div>
+  </section>
+
+  <!-- 설정 -->
+  <section id="paneSet" hidden>
+    <div class="section-label">우리 반</div>
+    <div class="row2">
+      <label class="fld" style="margin-top:0"><span>학교</span><input type="text" id="cfgSchool" placeholder="○○고등학교"></label>
+      <label class="fld" style="margin-top:0"><span>학과 (없으면 비워두세요)</span><input type="text" id="cfgDept" placeholder="금형과"></label>
+    </div>
+    <div class="row3">
+      <label class="fld"><span>학년</span><input type="text" id="cfgGrade" inputmode="numeric" placeholder="2"></label>
+      <label class="fld"><span>반</span><input type="text" id="cfgCls" inputmode="numeric" placeholder="1"></label>
+      <label class="fld"><span>하루 최대 교시 수</span><input type="number" id="cfgPeriods" min="1" max="12" class="mono"></label>
+    </div>
+    <label class="fld"><span>나이스 화면의 교시 칸 수</span><input type="number" id="cfgNeisMax" min="1" max="12" class="mono"></label>
+    <div class="actions"><button class="btn primary" id="btnCfgSave" type="button">저장</button></div>
+    <p class="hint">하루 최대 교시 수는 수업이 가장 많은 날 기준으로 넣으세요. 출결 입력창의 교시 칸이 <b>조회 · 1~N교시 · 종례</b>로 만들어집니다. 나이스 칸 수보다 큰 교시(예: 7교시)는 나이스에서는 마지막 교시로 넣습니다.</p>
+
+    <div class="section-label">구글 드라이브 동기화</div>
+    <div id="syncBox">
+      <p class="hint" style="margin-top:0" id="syncText">—</p>
+      <div class="actions" style="margin-top:8px">
+        <button class="btn primary" id="btnConnect" type="button">구글 계정으로 연결</button>
+        <button class="btn" id="btnSyncNow" type="button" hidden>지금 동기화</button>
+        <button class="btn danger sm" id="btnDisconnect" type="button" hidden>연결 끊기</button>
+      </div>
+    </div>
+
+    <div class="section-label">학생 명단 <span class="mono" id="rosterCount" style="letter-spacing:0"></span></div>
+    <div class="rlist" id="rlist" style="margin-top:0"></div>
+    <div class="actions" style="margin-top:10px">
+      <button class="btn" id="btnShowAdd" type="button">＋ 학생 추가 (전학생 등)</button>
+    </div>
+    <div id="addBox" hidden>
+      <div class="row3">
+        <label class="fld"><span>번호</span><input type="text" id="addNo" inputmode="numeric" class="mono"></label>
+        <label class="fld" style="grid-column:span 2"><span>이름</span><input type="text" id="addName" placeholder="이름"></label>
+      </div>
+      <div class="actions" style="margin-top:10px">
+        <button class="btn" id="btnAddCancel" type="button">취소</button>
+        <button class="btn primary" id="btnAddOne" type="button">추가</button>
+      </div>
+    </div>
+
+    <div class="section-label">명단 한꺼번에 넣기</div>
+    <label class="fld" style="margin-top:0">
+      <span>엑셀·명렬표에서 번호와 이름을 복사해 붙여넣기</span>
+      <textarea class="paste" id="pasteBox" placeholder="1	홍길동
+2	김철수
+3	이영희"></textarea>
+    </label>
+    <p class="hint">번호가 없으면 순서대로 매깁니다.</p>
+    <div class="actions">
+      <button class="btn primary" id="btnPasteNew" type="button">명단 저장</button>
+    </div>
+
+    <div class="section-label">백업</div>
+    <p class="hint" style="margin-top:0" id="backupHint">기록은 <b>이 브라우저 안에만</b> 저장됩니다. 인터넷 사용 기록을 지울 때 <b>쿠키 및 사이트 데이터</b>를 체크하면 사라지니, 가끔 백업 파일을 받아두세요.</p>
+    <div class="actions">
+      <button class="btn" id="btnBackup" type="button">백업 파일 내려받기</button>
+      <button class="btn" id="btnRestore" type="button">백업 불러오기</button>
+    </div>
+    <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+    <details class="adv">
+      <summary>다른 기기·앱으로 옮기기 (복사해서 붙여넣기)</summary>
+      <p class="hint" style="margin-top:0">기록이 있는 쪽에서 <b>백업 내용 복사</b>를 누르고, 옮길 쪽의 아래 칸에 붙여넣은 뒤 <b>붙여넣은 백업 불러오기</b>를 누르세요.</p>
+      <div class="actions" style="margin-top:8px"><button class="btn sm" id="btnCopyState" type="button">백업 내용 복사</button></div>
+      <label class="fld"><span>백업 내용 붙여넣기</span><textarea class="paste" id="restorePaste" placeholder="{&quot;cfg&quot;: … 로 시작하는 내용"></textarea></label>
+      <div class="actions" style="margin-top:8px"><button class="btn sm" id="btnRestorePaste" type="button">붙여넣은 백업 불러오기</button></div>
+    </details>
+    <div class="actions" style="margin-top:10px">
+      <button class="btn danger sm" id="btnWipe" type="button">전부 지우고 처음부터</button>
+    </div>
+  </section>
+</div>
+
+<!-- 입력 시트 -->
+<div class="scrim" id="sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shName">
+    <div class="sheet-hd">
+      <div><h2 id="shName">—</h2><p id="shDate">—</p></div>
+      <button class="x" type="button" id="shClose" aria-label="닫기">×</button>
+    </div>
+    <div class="sheet-bd">
+      <label class="fld"><span>출결 구분</span></label>
+      <div class="seg tone" id="segType">
+        <button type="button" data-v="출석" aria-pressed="true">출석</button>
+        <button type="button" data-v="결석" aria-pressed="false">결석</button>
+        <button type="button" data-v="지각" aria-pressed="false">지각</button>
+        <button type="button" data-v="조퇴" aria-pressed="false">조퇴</button>
+        <button type="button" data-v="결과" aria-pressed="false">결과</button>
+      </div>
+
+      <div id="detailBox" hidden>
+        <label class="fld"><span>사유</span></label>
+        <div class="seg" id="segReason">
+          <button type="button" data-v="인정" aria-pressed="false">인정</button>
+          <button type="button" data-v="질병" aria-pressed="true">질병</button>
+          <button type="button" data-v="미인정" aria-pressed="false">미인정</button>
+          <button type="button" data-v="기타" aria-pressed="false">기타</button>
+        </div>
+        <p class="hint" id="reasonHint">—</p>
+
+        <div id="periodWrap" hidden>
+          <label class="fld"><span id="periodLabel">몇 교시 — 여러 개 고를 수 있습니다</span></label>
+          <div class="periods" id="periodPicker"></div>
+          <p class="hint">체크된 칸을 다시 누르면 그 칸만 빠집니다.</p>
+        </div>
+
+        <label class="fld"><span>메모 (안 써도 됩니다)</span><textarea id="shMemo" placeholder="병원 진료, 학부모 통화 내용 등"></textarea></label>
+
+        <details class="adv">
+          <summary>자세히 — 시각, 서류 종류</summary>
+          <label class="fld" style="margin-top:0"><span>시각</span><input type="text" id="shTime" class="mono" placeholder="09:20"></label>
+          <button class="toggle" type="button" id="tgDoc" aria-pressed="false">
+            <span class="sw"></span>
+            <span class="lbl">서류 받아야 함<span class="sub">사유가 질병이면 자동으로 켜집니다</span></span>
+          </button>
+          <label class="fld" id="docKindWrap" hidden><span>서류 종류</span>
+            <select id="shDocKind">
+              <option>결석신고서</option>
+              <option>의사 진단서</option>
+              <option>진료확인서</option>
+              <option>처방전</option>
+              <option>학부모 의견서</option>
+              <option>담임 확인서</option>
+              <option>기타 증빙(공문 등)</option>
+            </select>
+          </label>
+          <button class="toggle" type="button" id="tgSub" aria-pressed="false" hidden>
+            <span class="sw"></span>
+            <span class="lbl">서류 받음<span class="sub" id="subText">아직 안 받음</span></span>
+          </button>
+        </details>
+      </div>
+
+      <div class="actions">
+        <button class="btn danger" id="btnDel" type="button">출석으로 되돌리기</button>
+        <button class="btn primary" id="btnSave" type="button">저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 확인 창 -->
+<div class="scrim center" id="confirmBox" hidden>
+  <div class="sheet dlg" role="alertdialog" aria-modal="true" aria-labelledby="cfMsg">
+    <div class="sheet-bd">
+      <p id="cfMsg">—</p>
+      <div class="actions">
+        <button class="btn" id="cfNo" type="button">취소</button>
+        <button class="btn primary" id="cfYes" type="button">확인</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var TYPES=["출석","결석","지각","조퇴","결과"];
+var REASON_HINT={
+  "인정":"천재지변, 법정감염병, 경조사, 학교장 허가 대회·현장실습 등. 출결에 불이익이 없습니다.",
+  "질병":"진단서·진료확인서·처방전 또는 학부모 의견서. 고르면 서류 대상으로 자동 잡힙니다.",
+  "미인정":"태만·가출·출석 거부, 출석정지, 범법행위. 대입에서 가장 불리하게 보는 항목입니다.",
+  "기타":"부모 부양, 가사 조력 등 부득이한 사정을 학교장이 인정한 경우."
+};
+
+var state={
+  cfg:{school:"",dept:"",grade:"",cls:"",docDays:5,periodCount:7,neisMaxPeriod:0},
+  roster:[],
+  entries:{},
+  timetable:{},     // "요일(0=월)-교시": "과목"
+  _meta:{},         // 동기화용: 덩어리별 마지막 수정 시각
+  _del:{}           // 동기화용: 지운 기록의 시각
+};
+var cur={date:"",no:"",name:"",draft:null};
+var tab="home";
+
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function pad(n){return String(n).padStart(2,"0")}
+function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function parseISO(s){var p=String(s).split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function wd(s){return ["일","월","화","수","목","금","토"][parseISO(s).getDay()]}
+function key(date,no){return date+"|"+no}
+function addDays(s,n){var d=parseISO(s);d.setDate(d.getDate()+n);return iso(d)}
+function daysBetween(a,b){return Math.round((parseISO(b)-parseISO(a))/86400000)}
+function toast(m){var t=document.createElement("div");t.className="toast";t.textContent=m;
+  document.body.appendChild(t);setTimeout(function(){t.remove()},2200)}
+function clone(v){try{return JSON.parse(JSON.stringify(v))}catch(e){return null}}
+
+/* confirm() 대체 — 아티팩트 뷰어에서는 confirm()이 묻지도 않고 false를 돌려준다 */
+var cfResolve=null;
+function askConfirm(msg,yesLabel,danger){
+  return new Promise(function(res){
+    if(cfResolve)cfResolve(false);
+    cfResolve=res;
+    $("cfMsg").textContent=msg;
+    $("cfYes").textContent=yesLabel||"확인";
+    $("cfYes").className="btn "+(danger?"danger":"primary");
+    $("confirmBox").hidden=false;
+    $("cfNo").focus();
+  });
+}
+function cfDone(v){$("confirmBox").hidden=true;var r=cfResolve;cfResolve=null;if(r)r(v)}
+$("cfYes").addEventListener("click",function(){cfDone(true)});
+$("cfNo").addEventListener("click",function(){cfDone(false)});
+$("confirmBox").addEventListener("click",function(e){if(e.target===$("confirmBox"))cfDone(false)});
+
+function periodCount(){var n=parseInt(state.cfg.periodCount,10);return (n>0&&n<13)?n:7}
+function periodsList(){
+  var a=["조회"];
+  for(var i=1;i<=periodCount();i++)a.push(String(i));
+  a.push("종례");
+  return a;
+}
+function periodLabel(p){return /^\d+$/.test(p)?p+"교시":p}
+function fmtPeriods(arr){
+  if(!arr||!arr.length)return "";
+  var nums=arr.filter(function(p){return /^\d+$/.test(p)}).sort(function(a,b){return a-b});
+  var etc=arr.filter(function(p){return !/^\d+$/.test(p)});
+  var out=[];
+  if(etc.indexOf("조회")>-1)out.push("조회");
+  if(nums.length)out.push(nums.join("·")+"교시");
+  if(etc.indexOf("종례")>-1)out.push("종례");
+  return out.join(" · ");
+}
+
+/* ---------- 저장 ----------
+   브라우저: localStorage.
+   앱(앱인벤터 WebViewer 안): window.AppInventor 통로로 블록에 넘겨 TinyDB 에 저장.
+     JS → 블록  "SAVE:<json>"            저장
+                "FILE:<파일명>|<내용>"     파일 만들어 공유 창 열기
+     블록 → JS  "LOAD:<json>"            앱 시작 때 저장된 기록 */
+var LS="teacher_helper_v1";
+var APP=(function(){
+  try{var a=window.AppInventor;return (a&&typeof a.setWebViewString==="function")?a:null}catch(e){return null}
+})();
+var SY=window.TH_SYNC||null;
+var snapshot=null;   // 직전 저장본 — 무엇이 바뀌었는지 찾아 수정 시각을 찍는 데 쓴다
+function writeLocal(){
+  var s=JSON.stringify(state);
+  if(APP){try{APP.setWebViewString("SAVE:"+s)}catch(e){toast("앱에 저장하지 못했습니다")}return}
+  try{localStorage.setItem(LS,s)}catch(e){toast("저장 공간이 꽉 찼거나 막혀 있습니다")}
+}
+function save(){
+  if(SY)SY.stamp(state,snapshot);
+  snapshot=clone(state);
+  writeLocal();
+  if(SY)SY.changed();
+}
+/* 다른 기기에서 고친 내용이 합쳐져 들어올 때 */
+function replaceState(o){
+  state.cfg=Object.assign({},state.cfg,o.cfg||{});
+  state.roster=Array.isArray(o.roster)?o.roster:[];
+  state.entries=o.entries||{};
+  state.timetable=o.timetable||{};
+  state._meta=o._meta||{};
+  state._del=o._del||{};
+  normalize();
+  snapshot=clone(state);
+  writeLocal();
+  applyHeader();buildPeriodPicker();
+  if($("sheet").hidden){renderAll();if(tab==="set")renderSettings();}
+}
+function appShare(name,text){
+  try{
+    APP.setWebViewString("FILE:"+name+"|"+text);
+    APP.setWebViewString("SAVE:"+JSON.stringify(state));   // 통로에 기록을 다시 올려둔다
+    toast("공유 창을 엽니다");
+  }catch(e){toast("파일을 만들지 못했습니다")}
+}
+function normalize(){
+  for(var k in state.entries){
+    var e=state.entries[k]; if(!e)continue;
+    if(!Array.isArray(e.periods)){
+      e.periods = e.period ? String(e.period).split(/[^0-9가-힣]+/).filter(Boolean) : [];
+    }
+  }
+  if(!Array.isArray(state.roster))state.roster=[];
+  if(!state.timetable||typeof state.timetable!=="object")state.timetable={};
+  if(!state._meta)state._meta={};
+  if(!state._del)state._del={};
+}
+function load(){
+  try{
+    var raw=null;
+    if(APP){
+      var w=String(APP.getWebViewString()||"");
+      if(/^(LOAD|SAVE):/.test(w)) raw=w.slice(5);
+    }else raw=localStorage.getItem(LS);
+    if(!raw)return;
+    var o=JSON.parse(raw);
+    var c=clone(o);
+    if(!c)return;
+    if(c.cfg)for(var k in c.cfg)state.cfg[k]=c.cfg[k];
+    if(Array.isArray(c.roster))state.roster=c.roster;
+    if(c.entries&&typeof c.entries==="object")state.entries=c.entries;
+    if(c.timetable&&typeof c.timetable==="object")state.timetable=c.timetable;
+    if(c._meta)state._meta=c._meta;
+    if(c._del)state._del=c._del;
+  }catch(e){}
+  normalize();
+  snapshot=clone(state);
+}
+load();
+
+/* ---------- 조회 ---------- */
+function entriesList(){
+  var out=[];for(var k in state.entries){var e=state.entries[k];if(e&&e.type&&e.type!=="출석")out.push(e)}
+  out.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(+a.no)-(+b.no)});
+  return out;
+}
+function docChip(e){
+  return e.docSub ? '<span class="chip doc done">서류 받음</span>'
+                  : '<span class="chip doc over">서류 안받음</span>';
+}
+function pendingDocs(){return entriesList().filter(function(e){return e.docNeeded&&!e.docSub})}
+
+/* ---------- 렌더: 오늘 ---------- */
+function renderDay(){
+  var ready=state.roster.length>0;
+  $("welcome").hidden=ready;
+  $("dayBody").hidden=!ready;
+  if(!ready){ $("docAlert").hidden=true; renderBadge(); return; }
+
+  var d=$("theDate").value;if(!d)return;
+  var box=$("dayRows");box.innerHTML="";
+  var count={결석:0,지각:0,조퇴:0,결과:0};
+  state.roster.forEach(function(s){
+    var e=state.entries[key(d,s.no)];
+    var t=(e&&e.type)||"출석";
+    if(count[t]!==undefined)count[t]++;
+    var wrap=document.createElement("div");
+    wrap.className="row";wrap.setAttribute("data-t",t);
+    var mid="";
+    if(t==="출석"){ mid='<span class="dash">출석</span>'; }
+    else{
+      mid='<span class="chip '+t+'">'+t+(e.reason?" · "+esc(e.reason):"")+'</span>';
+      var pl=fmtPeriods(e.periods);
+      if(pl)mid+='<span class="chip plain">'+esc(pl)+'</span>';
+      if(e.memo)mid+='<span class="memo">'+esc(e.memo)+'</span>';
+    }
+    var b=document.createElement("button");
+    b.type="button";b.className="rowmain";
+    b.innerHTML='<span class="n">'+esc(s.no)+'</span><span class="nm">'+esc(s.name)+'</span>'+
+                '<span class="mid">'+mid+'</span>';
+    b.addEventListener("click",function(){openSheet(d,s)});
+    wrap.appendChild(b);
+    if(e&&e.docNeeded) wrap.appendChild(docButton(e));
+    box.appendChild(wrap);
+  });
+  var parts=[];
+  ["결석","지각","조퇴","결과"].forEach(function(t){if(count[t])parts.push(t+" <b>"+count[t]+"</b>")});
+  renderDocAlert();
+  var away=count.결석+count.지각+count.조퇴+count.결과;
+  $("daysum").innerHTML = away
+    ? (wd(d)+"요일 · "+parts.join(" · ")+" · 출석 <b>"+(state.roster.length-away)+"</b>")
+    : wd(d)+"요일 · 전원 출석";
+  renderBadge();
+}
+
+function renderBadge(){
+  var n=pendingDocs().length;var b=$("docBadge");
+  b.textContent=n;b.className="badge"+(n?"":" zero");
+}
+
+function docButton(e){
+  var b=document.createElement("button");
+  b.type="button";
+  b.className="docbtn"+(e.docSub?" done":"");
+  b.textContent=e.docSub?"서류 받음":"서류 안받음";
+  b.setAttribute("aria-pressed",e.docSub?"true":"false");
+  b.addEventListener("click",function(ev){
+    ev.stopPropagation();
+    e.docSub=!e.docSub;
+    e.docSubAt=e.docSub?iso(new Date()):null;
+    save();renderAll();
+    toast(e.name+(e.docSub?" 서류 받음":" 서류 안받음으로 되돌림"));
+  });
+  return b;
+}
+
+function renderDocAlert(){
+  var box=$("docAlert"),pend=pendingDocs();
+  if(!pend.length){box.hidden=true;box.innerHTML="";return}
+  pend.sort(function(a,b){return a.date<b.date?-1:1});
+  box.hidden=false;
+  box.innerHTML='<h3>서류 아직 안 낸 학생 '+pend.length+'명</h3>';
+  pend.forEach(function(e){
+    var d=document.createElement("div");d.className="dal";
+    d.innerHTML='<div class="who"><b>'+esc(e.name)+'</b>'+
+      '<span>'+esc(e.date.slice(5))+'('+wd(e.date)+') '+esc(e.type)+'·'+esc(e.reason)+
+      ' — '+esc(e.docKind||"결석신고서")+'</span></div>';
+    var ed=document.createElement("button");
+    ed.type="button";ed.className="ghost";ed.textContent="수정";
+    ed.addEventListener("click",function(){editEntry(e)});
+    d.appendChild(ed);
+    var btn=document.createElement("button");
+    btn.type="button";btn.textContent="받음";
+    btn.addEventListener("click",function(){
+      e.docSub=true;e.docSubAt=iso(new Date());save();renderAll();toast(e.name+" 서류 받음");
+    });
+    d.appendChild(btn);box.appendChild(d);
+  });
+}
+
+/* ---------- 렌더: 서류 ---------- */
+function editEntry(e){
+  $("theDate").value=e.date;switchTab("day");renderDay();
+  openSheet(e.date,{no:e.no,name:e.name});
+}
+function renderDoc(){
+  var today=iso(new Date());
+  var pend=pendingDocs();
+  var done=entriesList().filter(function(e){return e.docNeeded&&e.docSub}).reverse();
+
+  var p=$("docPending");p.innerHTML="";
+  if(!pend.length){p.innerHTML='<div class="empty">받아야 할 서류가 없습니다.</div>';}
+  pend.forEach(function(e){
+    var c=document.createElement("div");c.className="doccard over";
+    c.innerHTML='<div class="info"><div class="top">'+esc(e.name)+
+      ' <span class="mono" style="font-size:12px;color:var(--ink-faint)">'+esc(e.no)+'번</span></div>'+
+      '<div class="sub">'+esc(e.date)+'('+wd(e.date)+') '+esc(e.type)+'·'+esc(e.reason)+
+      ' — '+esc(e.docKind||"결석신고서")+'</div></div>';
+    var btns=document.createElement("div");btns.className="btns";
+    var ed=document.createElement("button");
+    ed.className="mini ghost";ed.type="button";ed.textContent="수정";
+    ed.addEventListener("click",function(){editEntry(e)});
+    var btn=document.createElement("button");
+    btn.className="mini";btn.type="button";btn.textContent="받음";
+    btn.addEventListener("click",function(){
+      e.docSub=true;e.docSubAt=today;save();renderAll();toast(e.name+" 서류 받음 처리");
+    });
+    btns.appendChild(ed);btns.appendChild(btn);
+    c.appendChild(btns);p.appendChild(c);
+  });
+
+  var q=$("docDone");q.innerHTML="";
+  if(!done.length){q.innerHTML='<div class="empty">아직 받은 서류가 없습니다.</div>';}
+  done.slice(0,40).forEach(function(e){
+    var c=document.createElement("div");c.className="doccard done";
+    c.innerHTML='<div class="info"><div class="top">'+esc(e.name)+'</div>'+
+      '<div class="sub">'+esc(e.date)+' '+esc(e.type)+'·'+esc(e.reason)+' — '+esc(e.docKind||"결석신고서")+
+      (e.docSubAt?' · '+esc(e.docSubAt)+' 접수':'')+'</div></div>'+
+      '<span class="dday done">완료</span>';
+    var btn=document.createElement("button");
+    btn.className="mini";btn.type="button";btn.textContent="취소";
+    btn.addEventListener("click",function(){e.docSub=false;e.docSubAt=null;save();renderAll()});
+    c.appendChild(btn);q.appendChild(c);
+  });
+  renderBadge();
+}
+
+/* ---------- 렌더: 월말 ---------- */
+function monthEntries(){
+  var m=$("theMonth").value;
+  return entriesList().filter(function(e){return e.date.slice(0,7)===m});
+}
+function tally(list){
+  var t={};
+  state.roster.forEach(function(s){
+    t[s.no]={};
+    ["결석","지각","조퇴","결과"].forEach(function(ty){
+      t[s.no][ty]={인정:0,질병:0,미인정:0,기타:0};
+    });
+  });
+  list.forEach(function(e){
+    if(t[e.no]&&t[e.no][e.type]&&t[e.no][e.type][e.reason]!==undefined) t[e.no][e.type][e.reason]++;
+  });
+  return t;
+}
+function renderMonth(){
+  var list=monthEntries(),t=tally(list);
+  var TY=["결석","지각","조퇴","결과"],RE=["인정","질병","미인정","기타"];
+
+  var h='<thead><tr><th class="nm" rowspan="2">학생</th>';
+  TY.forEach(function(ty){h+='<th class="grp" colspan="4">'+ty+'</th>'});
+  h+='<th class="grp" rowspan="2">합계</th></tr><tr>';
+  TY.forEach(function(){RE.forEach(function(r,i){h+='<th'+(i===0?' class="grp"':'')+'>'+r.slice(0,2)+'</th>'})});
+  h+='</tr></thead><tbody>';
+  state.roster.forEach(function(s){
+    var sum=0;
+    var row='<tr><td class="nm">'+esc(s.no)+' '+esc(s.name)+'</td>';
+    TY.forEach(function(ty){RE.forEach(function(r,i){
+      var v=t[s.no][ty][r];sum+=v;
+      row+='<td class="'+(v?'v':'z')+(i===0?' grp':'')+'">'+(v||'·')+'</td>';
+    })});
+    row+='<td class="v grp">'+(sum||'·')+'</td></tr>';
+    h+=row;
+  });
+  h+='</tbody>';
+  $("monthTable").innerHTML=h;
+
+  var box=$("monthRows");box.innerHTML="";
+  if(!list.length){box.innerHTML='<div class="empty">이 달에는 기록이 없습니다.</div>';}
+  list.forEach(function(e){
+    var wrap=document.createElement("div");
+    wrap.className="row";wrap.setAttribute("data-t",e.type);
+    var mid='<span class="chip '+e.type+'">'+e.type+' · '+esc(e.reason)+'</span>';
+    var mp=fmtPeriods(e.periods);
+    if(mp)mid+='<span class="chip plain">'+esc(mp)+'</span>';
+    if(e.docNeeded&&!e.docSub)mid+=docChip(e);
+    if(e.memo)mid+='<span class="memo">'+esc(e.memo)+'</span>';
+    var b=document.createElement("button");b.type="button";b.className="rowmain";
+    b.innerHTML='<span class="n mono" style="width:64px">'+esc(e.date.slice(5))+'('+wd(e.date)+')</span>'+
+      '<span class="nm">'+esc(e.name)+'</span><span class="mid">'+mid+'</span>';
+    b.addEventListener("click",function(){editEntry(e)});
+    wrap.appendChild(b);box.appendChild(wrap);
+  });
+
+  var noDoc=list.filter(function(e){return e.docNeeded&&!e.docSub}).length;
+  var n=$("monthNotice");
+  if(noDoc){
+    n.innerHTML='<div class="notice"><div><b>아직 안 낸 서류가 있습니다.</b><br>'+
+      '아직 서류 안 낸 건 <b>'+noDoc+'건</b></div></div>';
+  }else if(list.length){
+    n.innerHTML='<div class="notice ok"><div>이 달은 서류 수합이 모두 끝났습니다.</div></div>';
+  }else n.innerHTML="";
+}
+
+function renderAll(){
+  renderDay();
+  if(tab==="home")renderHome();
+  if(tab==="tt")renderTT();
+  if(tab==="doc")renderDoc();
+  if(tab==="month")renderMonth();
+  if(tab==="set")renderRoster();
+}
+
+/* ---------- 입력 시트 ---------- */
+function openSheet(date,s){
+  cur.date=date;cur.no=s.no;cur.name=s.name;
+  var e=state.entries[key(date,s.no)];
+  cur.draft=e?clone(e):{
+    date:date,no:s.no,name:s.name,type:"출석",reason:"질병",periods:[],time:"",
+    memo:"",docNeeded:false,docKind:"결석신고서",docSub:false,docSubAt:null};
+  $("shName").textContent=s.name+" ("+s.no+"번)";
+  $("shDate").textContent=date+" ("+wd(date)+"요일)";
+  syncSheet();
+  $("sheet").hidden=false;document.body.style.overflow="hidden";
+}
+function buildPeriodPicker(){
+  var box=$("periodPicker");box.innerHTML="";
+  periodsList().forEach(function(pv){
+    var b=document.createElement("button");
+    b.type="button";b.setAttribute("data-p",pv);b.textContent=periodLabel(pv);
+    b.addEventListener("click",function(){
+      var d=cur.draft, a=d.periods||(d.periods=[]);
+      var i=a.indexOf(pv);
+      if(i>-1){ a.splice(i,1); }            // 체크된 칸을 누르면 그 칸만 뺀다
+      else{
+        // 지각: 조회~누른 교시 / 조퇴: 누른 교시~종례 / 결과: 누른 칸만
+        var all=periodsList(), k=all.indexOf(pv);
+        var range = d.type==="지각" ? all.slice(0,k+1)
+                  : d.type==="조퇴" ? all.slice(k)
+                  : [pv];
+        range.forEach(function(x){ if(a.indexOf(x)<0)a.push(x); });
+      }
+      syncSheet();
+    });
+    box.appendChild(b);
+  });
+}
+function syncPeriods(){
+  var d=cur.draft, show=(d.type==="지각"||d.type==="조퇴"||d.type==="결과");
+  $("periodWrap").hidden=!show;
+  if(!show)return;
+  $("periodLabel").textContent =
+    d.type==="지각" ? "들어온 교시를 누르면 조회부터 그 교시까지 체크됩니다"
+  : d.type==="조퇴" ? "나간 교시를 누르면 그 교시부터 종례까지 체크됩니다"
+  : "빠진 교시를 누르세요 — 여러 개 고를 수 있습니다";
+  var a=d.periods||[];
+  Array.prototype.forEach.call($("periodPicker").querySelectorAll("button"),function(b){
+    b.setAttribute("aria-pressed", a.indexOf(b.getAttribute("data-p"))>-1?"true":"false");
+  });
+}
+function segSet(id,v){
+  Array.prototype.forEach.call($(id).querySelectorAll("button"),function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-v")===v?"true":"false");
+  });
+}
+function syncSheet(){
+  var d=cur.draft;
+  segSet("segType",d.type);
+  var on=d.type!=="출석";
+  $("detailBox").hidden=!on;
+  if(on){
+    segSet("segReason",d.reason);
+    $("reasonHint").textContent=REASON_HINT[d.reason]||"";
+    syncPeriods();
+    $("shTime").value=d.time||"";
+    $("shMemo").value=d.memo||"";
+    $("tgDoc").setAttribute("aria-pressed",d.docNeeded?"true":"false");
+    $("docKindWrap").hidden=!d.docNeeded;
+    $("shDocKind").value=d.docKind||"결석신고서";
+    $("tgSub").hidden=!d.docNeeded;
+    $("tgSub").setAttribute("aria-pressed",d.docSub?"true":"false");
+    $("subText").textContent=d.docSub?("받음"+(d.docSubAt?" · "+d.docSubAt:"")):"아직 안 받음";
+  }
+  $("btnDel").hidden=!state.entries[key(cur.date,cur.no)];
+}
+function closeSheet(){$("sheet").hidden=true;document.body.style.overflow=""}
+
+Array.prototype.forEach.call($("segType").querySelectorAll("button"),function(b){
+  b.addEventListener("click",function(){
+    var v=b.getAttribute("data-v");
+    if(cur.draft.type!==v)cur.draft.periods=[];   // 지각→조퇴로 바꾸면 범위가 달라지므로 비운다
+    cur.draft.type=v;
+    autoDoc();syncSheet();
+  });
+});
+Array.prototype.forEach.call($("segReason").querySelectorAll("button"),function(b){
+  b.addEventListener("click",function(){
+    cur.draft.reason=b.getAttribute("data-v");
+    cur.draft.docTouched=false;
+    autoDoc();syncSheet();
+  });
+});
+function autoDoc(){
+  var d=cur.draft;
+  if(d.docTouched)return;
+  d.docNeeded = (d.type!=="출석" && d.reason==="질병");
+}
+$("tgDoc").addEventListener("click",function(){
+  cur.draft.docNeeded=!cur.draft.docNeeded;
+  cur.draft.docTouched=true;syncSheet();
+});
+$("tgSub").addEventListener("click",function(){
+  cur.draft.docSub=!cur.draft.docSub;
+  cur.draft.docSubAt=cur.draft.docSub?iso(new Date()):null;syncSheet();
+});
+$("shClose").addEventListener("click",closeSheet);
+$("sheet").addEventListener("click",function(e){if(e.target===$("sheet"))closeSheet()});
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Escape")return;
+  if(!$("confirmBox").hidden){cfDone(false);return}
+  if(!$("sheet").hidden)closeSheet();
+});
+
+$("btnSave").addEventListener("click",function(){
+  try{ doSave() }catch(err){ toast("저장하지 못했습니다: "+(err&&err.message||err)) }
+});
+function doSave(){
+  var d=cur.draft;
+  if(d.type==="출석"||d.type==="결석")d.periods=[];
+  d.time=$("shTime").value.trim();
+  d.memo=$("shMemo").value.trim();
+  d.docKind=$("shDocKind").value;
+  if(d.type==="출석") delete state.entries[key(cur.date,cur.no)];
+  else state.entries[key(cur.date,cur.no)]=d;
+  save();closeSheet();renderAll();
+  toast(d.type==="출석"?cur.name+" 출석 처리":cur.name+" "+d.type+" 저장");
+}
+$("btnDel").addEventListener("click",function(){
+  delete state.entries[key(cur.date,cur.no)];
+  save();closeSheet();renderAll();toast(cur.name+" 출석으로 되돌림");
+});
+
+/* ---------- 탭 · 날짜 ---------- */
+function switchTab(t){
+  tab=t;
+  Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){
+    b.setAttribute("aria-selected", b.getAttribute("data-tab")===t?"true":"false");
+  });
+  $("paneHome").hidden=t!=="home";
+  $("paneTT").hidden=t!=="tt";
+  $("paneDay").hidden=t!=="day";
+  $("paneDoc").hidden=t!=="doc";
+  $("paneMonth").hidden=t!=="month";
+  $("paneSet").hidden=t!=="set";
+  if(t==="home")renderHome();
+  if(t==="tt")renderTT();
+  if(t==="doc")renderDoc();
+  if(t==="month")renderMonth();
+  if(t==="set")renderSettings();
+  window.scrollTo(0,0);
+}
+Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){
+  b.addEventListener("click",function(){switchTab(b.getAttribute("data-tab"))});
+});
+$("goSetup").addEventListener("click",function(){switchTab("set")});
+$("prevDay").addEventListener("click",function(){$("theDate").value=addDays($("theDate").value,-1);renderDay()});
+$("nextDay").addEventListener("click",function(){$("theDate").value=addDays($("theDate").value,1);renderDay()});
+$("todayBtn").addEventListener("click",function(){$("theDate").value=iso(new Date());renderDay()});
+$("theDate").addEventListener("change",renderDay);
+function shiftMonth(n){
+  var p=$("theMonth").value.split("-");
+  var d=new Date(+p[0],+p[1]-1+n,1);
+  $("theMonth").value=d.getFullYear()+"-"+pad(d.getMonth()+1);renderMonth();
+}
+$("prevMon").addEventListener("click",function(){shiftMonth(-1)});
+$("nextMon").addEventListener("click",function(){shiftMonth(1)});
+$("theMonth").addEventListener("change",renderMonth);
+
+/* ---------- 설정: 학급 정보 ---------- */
+function applyHeader(){
+  var c=state.cfg;
+  var cls=(c.grade&&c.cls) ? (c.grade+"학년 "+c.cls+"반") : "";
+  var line=[c.school,c.dept,cls].filter(Boolean).join(" · ");
+  $("eyebrow").textContent = line || "선생님의 시간을 아끼는 도구";
+  $("title").textContent = "교사 도우미";
+  document.title = "교사 도우미";
+}
+function neisMax(){var n=parseInt(state.cfg.neisMaxPeriod,10);return (n>0&&n<13)?n:periodCount()}
+function renderSettings(){
+  var c=state.cfg;
+  $("cfgSchool").value=c.school||"";
+  $("cfgDept").value=c.dept||"";
+  $("cfgGrade").value=c.grade||"";
+  $("cfgCls").value=c.cls||"";
+  $("cfgPeriods").value=periodCount();
+  $("cfgNeisMax").value=neisMax();
+  renderRoster();
+  renderSyncUI();
+}
+$("btnCfgSave").addEventListener("click",function(){
+  var c=state.cfg;
+  c.school=$("cfgSchool").value.trim();
+  c.dept=$("cfgDept").value.trim();
+  c.grade=$("cfgGrade").value.trim();
+  c.cls=$("cfgCls").value.trim();
+  var n=parseInt($("cfgPeriods").value,10);
+  c.periodCount=(n>0&&n<13)?n:7;
+  var nm=parseInt($("cfgNeisMax").value,10);
+  c.neisMaxPeriod=(nm>0&&nm<13)?nm:c.periodCount;
+  $("cfgPeriods").value=periodCount();
+  $("cfgNeisMax").value=neisMax();
+  save();applyHeader();buildPeriodPicker();renderAll();
+  toast("저장했습니다");
+});
+
+/* ---------- 설정: 명단 ---------- */
+var REL=/^(부|모|조부|조모|부모|아버지|어머니|할아버지|할머니|보호자|본인|학생|번호|이름|성명|성별|비고)$/;
+function cleanName(raw){
+  var s=String(raw||"").trim();
+  s=s.replace(/[(（]\s*[가-힣]{1,4}\s*[)）]\s*$/,"");   // 끝의 (모) 같은 표시
+  var i=Math.max(s.lastIndexOf(")"), s.lastIndexOf("）"));
+  if(i>=0) s=s.slice(i+1);                              // 26충공) 같은 머리말
+  s=s.replace(/^[0-9\s._\-]+/,"");                      // 앞의 학번
+  s=s.replace(/[^가-힣]/g,"");
+  return s;
+}
+function parseRoster(text){
+  var rows=String(text||"").split(/\r?\n/), out=[], auto=1;
+  rows.forEach(function(r){
+    r=r.trim(); if(!r)return;
+    var cells=r.split(/[\t,|;]+|\s+/).map(function(c){return c.trim()}).filter(Boolean);
+    var no="",name="";
+    cells.forEach(function(c){
+      if(!no && /^\d{1,2}$/.test(c)){ no=c; return; }
+      if(!/[가-힣]/.test(c)) return;
+      var n=cleanName(c);
+      if(REL.test(n)) return;
+      if(!name && n.length>=2 && n.length<=5) name=n;
+    });
+    if(name){ out.push({no:no||String(auto),name:name}); auto++; }
+  });
+  return out;
+}
+function sortRoster(){
+  state.roster.sort(function(a,b){
+    var x=parseInt(a.no,10),y=parseInt(b.no,10);
+    if(isNaN(x))x=999; if(isNaN(y))y=999;
+    return x-y;
+  });
+}
+function entryCount(no){
+  var n=0;for(var k in state.entries){if(state.entries[k]&&state.entries[k].no===no)n++}
+  return n;
+}
+function renderRoster(){
+  var l=$("rlist");l.innerHTML="";
+  $("rosterCount").textContent = state.roster.length ? state.roster.length+"명" : "";
+  $("btnPasteNew").textContent = state.roster.length ? "붙여넣은 명단으로 바꾸기" : "명단 저장";
+  if(!state.roster.length){
+    l.innerHTML='<div class="ritem" style="color:var(--ink-faint);font-size:13.5px">아직 명단이 없습니다. 아래 칸에 붙여넣어 주세요.</div>';
+    return;
+  }
+  state.roster.forEach(function(s,i){
+    var cnt=entryCount(s.no);
+    var it=document.createElement("div");it.className="ritem";
+    it.innerHTML='<span class="rno">'+esc(s.no)+'</span><span class="rname">'+esc(s.name)+'</span>'+
+      (cnt?'<span class="cnt">기록 '+cnt+'</span>':'');
+    var d=document.createElement("button");
+    d.type="button";d.className="del";d.textContent="×";
+    d.setAttribute("aria-label",s.name+" 삭제");
+    d.addEventListener("click",async function(){
+      if(cnt && !(await askConfirm(s.name+" 학생을 명단에서 뺍니다.\n기록 "+cnt+"건은 지워지지 않고 남습니다.","명단에서 빼기",true)))return;
+      var j=state.roster.indexOf(s); if(j<0)return;
+      state.roster.splice(j,1);save();renderRoster();renderDay();
+    });
+    it.appendChild(d);l.appendChild(it);
+  });
+}
+async function applyPaste(){
+  var parsed=parseRoster($("pasteBox").value);
+  if(!parsed.length){toast("읽을 수 있는 줄이 없습니다");return}
+  if(state.roster.length &&
+     !(await askConfirm("지금 명단 "+state.roster.length+"명을 붙여넣은 "+parsed.length+"명으로 바꿉니다.\n출결 기록은 지워지지 않습니다.","바꾸기",true)))return;
+  state.roster=parsed;
+  sortRoster();
+  $("pasteBox").value="";
+  save();renderRoster();renderDay();
+  toast(parsed.length+"명 저장했습니다");
+}
+$("btnPasteNew").addEventListener("click",applyPaste);
+function nextNo(){
+  var m=0;state.roster.forEach(function(s){var n=parseInt(s.no,10);if(n>m)m=n});
+  return String(m+1);
+}
+$("btnShowAdd").addEventListener("click",function(){
+  $("addBox").hidden=false;$("btnShowAdd").hidden=true;
+  $("addNo").value=nextNo();$("addName").value="";$("addName").focus();
+});
+function closeAdd(){$("addBox").hidden=true;$("btnShowAdd").hidden=false}
+$("btnAddCancel").addEventListener("click",closeAdd);
+$("btnAddOne").addEventListener("click",function(){
+  var n=$("addName").value.trim(), no=$("addNo").value.trim()||nextNo();
+  if(!n){toast("이름을 넣어주세요");return}
+  if(state.roster.some(function(s){return s.no===no})){toast(no+"번은 이미 있습니다");return}
+  state.roster.push({no:no,name:n});
+  sortRoster();closeAdd();
+  save();renderRoster();renderDay();toast(no+"번 "+n+" 추가");
+});
+$("addName").addEventListener("keydown",function(e){if(e.key==="Enter")$("btnAddOne").click()});
+
+/* ---------- 백업 ---------- */
+function downloadBlob(blob,filename){
+  try{
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url;a.download=filename;a.style.display="none";
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(url);a.remove()},1500);
+    return true;
+  }catch(e){return false}
+}
+/* 한글 파일명은 일부 브라우저에서 통째로 버려져 "download" 로 저장된다.
+   그래서 직접 내려받을 때는 영문 이름을 쓴다. */
+async function offerFile(blob,nameKo,nameAscii){
+  var dl=null;
+  try{dl = window.claude&&window.claude.use ? await window.claude.use("downloads") : null}catch(e){}
+  if(dl){
+    try{ await dl.save({filename:nameKo,data:blob}); return true }
+    catch(err){ if(err&&err.code==="declined")return true; }
+  }
+  if(downloadBlob(blob,nameAscii))return true;
+  toast("파일을 내려받지 못했습니다");
+  return false;
+}
+$("btnBackup").addEventListener("click",function(){
+  var txt=JSON.stringify(state,null,2);
+  var d=iso(new Date());
+  if(APP){appShare("attendance-backup-"+d+".json",txt);return}
+  offerFile(new Blob([txt],{type:"application/json"}),
+            "어디서나출결_백업_"+d+".json", "attendance-backup-"+d+".json");
+});
+async function restoreFromText(text){
+  var o;
+  try{o=JSON.parse(String(text||"").trim())}catch(e){toast("복원 실패: 백업 내용이 아닙니다");return false}
+  if(!o||typeof o!=="object"||!o.entries){toast("복원 실패: 형식이 맞지 않습니다");return false}
+  var n=Object.keys(o.entries).length, r=Array.isArray(o.roster)?o.roster.length:0;
+  if(!(await askConfirm("지금 기록을 백업 내용으로 바꿉니다.\n백업: 명단 "+r+"명 · 기록 "+n+"건","백업으로 바꾸기",true)))return false;
+  if(o.cfg)for(var k in o.cfg)state.cfg[k]=o.cfg[k];
+  state.roster=Array.isArray(o.roster)?o.roster:[];
+  state.entries=o.entries||{};
+  if(o.timetable)state.timetable=o.timetable;
+  // 백업의 수정 시각은 버리고 "지금 고친 것"으로 친다 → 드라이브에도 백업 내용이 이긴다
+  for(var ek in state.entries){if(state.entries[ek])delete state.entries[ek].u}
+  state._meta={};
+  normalize();save();applyHeader();buildPeriodPicker();
+  renderSettings();renderAll();
+  toast("복원했습니다");
+  return true;
+}
+$("btnRestore").addEventListener("click",function(){$("restoreFile").click()});
+$("restoreFile").addEventListener("change",function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  var fr=new FileReader();
+  fr.onload=function(){restoreFromText(fr.result)};
+  fr.readAsText(f);
+  this.value="";
+});
+$("btnRestorePaste").addEventListener("click",function(){
+  var ta=$("restorePaste");
+  if(!ta.value.trim()){toast("먼저 백업 내용을 붙여넣어 주세요");return}
+  restoreFromText(ta.value).then(function(ok){if(ok)ta.value=""});
+});
+$("btnCopyState").addEventListener("click",function(){
+  var t=JSON.stringify(state);
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");
+    ta.style.position="fixed";ta.style.top="0";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    var ok=false;try{ok=document.execCommand("copy")}catch(e){}
+    ta.remove();
+    toast(ok?"복사했습니다. 옮길 쪽에 붙여넣으세요":"복사하지 못했습니다");
+  }
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){toast("복사했습니다. 옮길 쪽에 붙여넣으세요")},fallback);
+    }else fallback();
+  }catch(e){fallback()}
+});
+$("btnWipe").addEventListener("click",async function(){
+  if(!(await askConfirm("명단과 기록을 전부 지웁니다. 되돌릴 수 없습니다.","계속",true)))return;
+  if(!(await askConfirm("정말 지울까요?\n백업 파일을 먼저 받아두는 걸 권합니다.","전부 지우기",true)))return;
+  state.roster=[];state.entries={};
+  save();applyHeader();renderSettings();renderAll();
+  toast("전부 지웠습니다");
+});
+
+/* ---------- 엑셀 ---------- */
+$("btnXlsx").addEventListener("click",async function(){
+  if(typeof XLSX==="undefined"){toast("엑셀 기능을 불러오지 못했습니다 (인터넷 연결 확인)");return}
+  var m=$("theMonth").value,list=monthEntries(),t=tally(list);
+  var TY=["결석","지각","조퇴","결과"],RE=["인정","질병","미인정","기타"];
+  var c=state.cfg;
+  var head1=["번호","이름"],head2=["",""];
+  TY.forEach(function(ty){RE.forEach(function(r){head1.push(ty);head2.push(r)})});
+  head1.push("합계");head2.push("");
+  var titleLine=[c.school,c.dept,(c.grade?c.grade+"학년":""),(c.cls?c.cls+"반":""),"출결 집계",m]
+                .filter(Boolean).join(" ");
+  var rows=[[titleLine],[],head1,head2];
+  state.roster.forEach(function(s){
+    var r=[Number(s.no)||s.no,s.name],sum=0;
+    TY.forEach(function(ty){RE.forEach(function(re){var v=t[s.no][ty][re];sum+=v;r.push(v||"")})});
+    r.push(sum||"");rows.push(r);
+  });
+  var ws1=XLSX.utils.aoa_to_sheet(rows);
+  ws1["!cols"]=[{wch:6},{wch:10}].concat(Array(16).fill({wch:5})).concat([{wch:7}]);
+  ws1["!merges"]=[{s:{r:0,c:0},e:{r:0,c:18}}];
+
+  var d=[["날짜","요일","번호","이름","구분","사유","교시","시각","메모","증빙서류","서류제출"]];
+  list.forEach(function(e){
+    d.push([e.date,wd(e.date),Number(e.no)||e.no,e.name,e.type,e.reason,fmtPeriods(e.periods),
+      e.time||"",e.memo||"",
+      e.docNeeded?(e.docKind||"결석신고서"):"불필요",
+      e.docNeeded?(e.docSub?("받음 "+(e.docSubAt||"")):"미제출"):"-"]);
+  });
+  var ws2=XLSX.utils.aoa_to_sheet(d);
+  ws2["!cols"]=[{wch:11},{wch:5},{wch:6},{wch:10},{wch:6},{wch:7},{wch:11},{wch:7},{wch:24},{wch:13},{wch:14}];
+
+  var wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws1,"월별집계");
+  XLSX.utils.book_append_sheet(wb,ws2,"일자별내역");
+  var tag=[(c.grade||""),(c.cls||"")].filter(Boolean).join("-");
+  var ascii="attendance-"+(tag?tag+"-":"")+m;
+  // 앱에서는 블록이 텍스트 파일만 쓸 수 있어서, 엑셀이 여는 XML 스프레드시트(.xls)로 보낸다
+  if(APP){appShare(ascii+".xls",XLSX.write(wb,{bookType:"xlml",type:"string"}));return}
+  var buf=XLSX.write(wb,{bookType:"xlsx",type:"array"});
+  offerFile(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),
+            ("출결_"+tag+"_"+m+".xlsx").replace("__","_"), ascii+".xlsx");
+});
+
+/* ---------- 홈 ---------- */
+var DAYS=["월","화","수","목","금"];
+var CHEERS=["오늘도 수고 많으십니다.","출결은 짧게, 아이들과의 시간은 길게.","천천히 해도 괜찮습니다.","오늘 하루도 무사히 지나가길."];
+function renderHome(){
+  var now=new Date(),d=iso(now),dow=now.getDay();
+  $("hello").textContent="안녕하세요, 선생님";
+  $("helloSub").textContent=(now.getMonth()+1)+"월 "+now.getDate()+"일 "+wd(d)+"요일 · "+CHEERS[now.getDate()%CHEERS.length];
+  var c={결석:0,지각:0,조퇴:0,결과:0},list=[];
+  state.roster.forEach(function(s){var e=state.entries[key(d,s.no)];if(e&&c[e.type]!==undefined){c[e.type]++;list.push(e)}});
+  $("homeStats").innerHTML=["결석","지각","조퇴","결과"].map(function(t){
+    return '<div class="stat '+t+'"><b>'+c[t]+'</b><span>'+t+'</span></div>'}).join("");
+  // 서류 미제출
+  var pend=pendingDocs(),hd=$("homeDoc");
+  if(pend.length){
+    hd.hidden=false;
+    hd.innerHTML='<h3>서류 아직 안 낸 학생 '+pend.length+'명</h3>'+pend.slice(0,5).map(function(e){
+      return '<div class="dal"><div class="who"><b>'+esc(e.name)+'</b><span>'+esc(e.date.slice(5))+'('+wd(e.date)+') '+esc(e.type)+'·'+esc(e.reason)+'</span></div></div>'}).join("")+
+      (pend.length>5?'<p class="hint">…외 '+(pend.length-5)+'명은 서류 탭에서</p>':'');
+  }else{hd.hidden=true;hd.innerHTML=""}
+  // 오늘 시간표
+  var tt=$("homeTT"),col=dow-1;
+  if(col<0||col>4){tt.innerHTML='<div class="empty">주말입니다. 푹 쉬세요.</div>'}
+  else{
+    var rows=[],hm=now.getHours()*60+now.getMinutes();
+    for(var p=1;p<=periodCount();p++){
+      var v=(state.timetable[col+"-"+p]||"").trim();
+      if(v)rows.push('<div><span class="p">'+p+'교시</span><span>'+esc(v)+'</span></div>');
+    }
+    tt.innerHTML=rows.length?'<div class="ttday">'+rows.join("")+'</div>':'<div class="empty">시간표 탭에서 시간표를 넣으면 여기에 오늘 수업이 보입니다.</div>';
+  }
+  // 오늘 출결
+  var ha=$("homeAtt");
+  if(!state.roster.length){ha.innerHTML='<div class="empty">설정에서 학생 명단을 먼저 넣어주세요.</div>';return}
+  if(!list.length){ha.innerHTML='<div class="empty">오늘은 전원 출석입니다.</div>';return}
+  ha.innerHTML='<div class="rows">'+list.map(function(e){
+    var pl=fmtPeriods(e.periods);
+    return '<div class="row" data-t="'+e.type+'"><div class="rowmain"><span class="n">'+esc(e.no)+'</span><span class="nm">'+esc(e.name)+
+      '</span><span class="mid"><span class="chip '+e.type+'">'+e.type+' · '+esc(e.reason)+'</span>'+(pl?'<span class="chip plain">'+esc(pl)+'</span>':'')+
+      (e.memo?'<span class="memo">'+esc(e.memo)+'</span>':'')+'</span></div></div>'}).join("")+'</div>';
+}
+$("goDay").addEventListener("click",function(){$("theDate").value=iso(new Date());switchTab("day");renderDay()});
+
+/* ---------- 시간표 ---------- */
+function renderTT(){
+  var t=$("ttTable"),col=new Date().getDay()-1;
+  var h='<thead><tr><th></th>'+DAYS.map(function(d,i){return '<th'+(i===col?' class="today"':'')+'>'+d+'</th>'}).join("")+'</tr></thead><tbody>';
+  for(var p=1;p<=periodCount();p++){
+    h+='<tr><th>'+p+'</th>';
+    for(var i=0;i<5;i++)h+='<td'+(i===col?' class="today"':'')+'><input type="text" data-k="'+i+'-'+p+'" value="'+esc(state.timetable[i+"-"+p]||"")+'" aria-label="'+DAYS[i]+'요일 '+p+'교시"></td>';
+    h+='</tr>';
+  }
+  t.innerHTML=h+'</tbody>';
+  Array.prototype.forEach.call(t.querySelectorAll("input"),function(inp){
+    inp.addEventListener("change",function(){
+      var k=inp.getAttribute("data-k"),v=inp.value.trim();
+      if(v)state.timetable[k]=v;else delete state.timetable[k];
+      save();toast("시간표 저장");
+    });
+  });
+}
+
+/* ---------- 구글 드라이브 동기화 ---------- */
+var SYNC_TEXT={
+  unconfigured:"이 사이트에는 구글 연결이 설정되지 않았습니다. 기록은 이 기기에만 저장됩니다.",
+  off:"기록은 지금 이 기기에만 있습니다. 구글 계정을 연결하면 선생님 드라이브의 <b>교사도우미</b> 폴더에 저장되고, 폰과 PC에서 같은 기록을 봅니다. 이 사이트 운영자는 그 파일을 볼 수 없습니다.",
+  expired:"구글 연결이 잠시 끊겼습니다(1시간마다). <b>다시 연결</b>을 누르면 이어서 동기화합니다. 그동안의 기록은 이 기기에 저장돼 있습니다.",
+  syncing:"동기화 중…",
+  ok:"구글 드라이브와 동기화됐습니다.",
+  error:"동기화하지 못했습니다. 기록은 이 기기에 저장돼 있습니다."
+};
+var syncState="off",syncDetail="";
+function renderSyncUI(){
+  var s=syncState,pill=$("syncPill");
+  pill.hidden=false;pill.setAttribute("data-s",s);
+  pill.textContent= s==="ok"?"동기화 "+syncDetail : s==="syncing"?"동기화 중…" : s==="expired"?"다시 연결" : s==="error"?"동기화 오류" : "이 기기에만 저장";
+  $("syncText").innerHTML=SYNC_TEXT[s]+(s==="error"&&syncDetail?"<br>("+esc(syncDetail)+")":"");
+  var on=(s==="ok"||s==="syncing"||s==="error");
+  $("btnConnect").hidden=s==="unconfigured"||on;
+  $("btnConnect").textContent=s==="expired"?"다시 연결":"구글 계정으로 연결";
+  $("btnSyncNow").hidden=!on;
+  $("btnDisconnect").hidden=!(on||s==="expired");
+  $("backupHint").innerHTML= on
+    ? "기록은 이 기기와 <b>선생님 구글 드라이브</b>에 함께 저장됩니다. 그래도 가끔 백업 파일을 받아두면 안심입니다."
+    : "기록은 <b>이 브라우저 안에만</b> 저장됩니다. 인터넷 사용 기록을 지울 때 <b>쿠키 및 사이트 데이터</b>를 체크하면 사라지니, 가끔 백업 파일을 받아두거나 구글 드라이브를 연결하세요.";
+}
+function connectDrive(){
+  SY.connect().then(function(){toast("구글 드라이브에 연결했습니다")},function(e){toast(e.message)});
+}
+$("btnConnect").addEventListener("click",connectDrive);
+$("btnSyncNow").addEventListener("click",function(){SY.syncNow()});
+$("btnDisconnect").addEventListener("click",async function(){
+  if(!(await askConfirm("구글 드라이브 연결을 끊습니다.\n이 기기와 드라이브의 기록은 그대로 남습니다.","연결 끊기",true)))return;
+  SY.disconnect();toast("연결을 끊었습니다");
+});
+$("syncPill").addEventListener("click",function(){
+  if(syncState==="expired"){connectDrive();return}
+  switchTab("set");setTimeout(function(){$("syncBox").scrollIntoView({block:"center"})},50);
+});
+
+/* ---------- 나이스 입력 계획 · 확장 프로그램 ---------- */
+var extReady=false;
+function neisEntries(){
+  var f=$("neisFrom").value,t=$("neisTo").value;
+  return entriesList().filter(function(e){return (!f||e.date>=f)&&(!t||e.date<=t)});
+}
+function renderPlan(days){
+  var box=$("planBox");
+  if(!days.length){box.innerHTML='<div class="empty">이 기간에는 입력할 출결이 없습니다.</div>';return}
+  var total=0,flag=0;
+  box.innerHTML=days.map(function(d){
+    return '<h4>'+esc(d.date)+' ('+wd(d.date)+') · '+d.students.length+'명</h4><div class="tablewrap" style="margin-top:0"><table><thead><tr>'+
+      '<th>번호</th><th>이름</th><th>드롭다운</th><th>누를 칸</th><th>사유칸</th></tr></thead><tbody>'+
+      d.students.map(function(s){
+        total++;if(s.flags.length)flag++;
+        var ex=s.extraSlots.length?' + 직접: '+s.extraSlots.map(TH_NEIS.label).join(","):"";
+        return '<tr><td class="mono">'+esc(s.no)+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.dropdown)+'</td><td>'+
+          esc(s.click.map(TH_NEIS.label).join(", "))+esc(ex)+'</td><td>'+esc(s.reasonText||"(비움)")+
+          (s.flags.length?'<div class="flag">⚠ '+esc(s.flags.join(" / "))+'</div>':'')+'</td></tr>'}).join("")+
+      '</tbody></table></div>'}).join("")+
+    '<p class="hint">'+days.length+'일 · '+total+'건'+(flag?' · <b style="color:var(--absent)">⚠ 확인 필요 '+flag+'건</b>':'')+
+    '. 다른 선생님이 먼저 체크한 빨간 칸은 이 표에 없으니 나이스 화면에서 확인하세요.</p>';
+}
+$("btnPlan").addEventListener("click",function(){renderPlan(TH_NEIS.build(neisEntries(),neisMax()))});
+$("btnSendExt").addEventListener("click",function(){
+  var days=TH_NEIS.build(neisEntries(),neisMax());
+  renderPlan(days);
+  if(!days.length){toast("보낼 출결이 없습니다");return}
+  if(!extReady){toast("확장 프로그램이 없습니다. 설치 후 이 페이지를 새로고침하세요");return}
+  window.postMessage({source:"teacher-helper",type:"NEIS_PLAN",payload:{
+    days:days,maxPeriod:neisMax(),sentAt:new Date().toISOString(),
+    names:state.roster.map(function(s){return s.name}),   // 확장의 "화면 구조 저장"에서 이름을 가리는 데만 쓴다
+    cls:[state.cfg.grade,state.cfg.cls].filter(Boolean).join("-")}},location.origin);
+});
+window.addEventListener("message",function(ev){
+  if(ev.source!==window||!ev.data||ev.data.source!=="teacher-helper-ext")return;
+  if(ev.data.type==="HELLO"){extReady=true;$("extHint").innerHTML="✅ 확장 프로그램이 연결돼 있습니다. 보낸 뒤 나이스 <b>일일출결관리(담임)</b> 화면을 열면 오른쪽 아래에 입력 창이 뜹니다. [저장]과 [출결마감]은 선생님이 직접 누릅니다."}
+  if(ev.data.type==="ACK")toast(ev.data.count+"일치 출결을 확장 프로그램에 보냈습니다. 나이스 탭으로 가세요");
+});
+window.postMessage({source:"teacher-helper",type:"PING"},location.origin);
+
+/* ---------- 시작 ---------- */
+(function init(){
+  var now=new Date();
+  $("theDate").value=iso(now);
+  $("theMonth").value=now.getFullYear()+"-"+pad(now.getMonth()+1);
+  $("cfgPeriods").value=periodCount();
+  if(APP){
+    $("backupHint").innerHTML="기록은 <b>이 앱 안에</b> 저장됩니다. 브라우저 기록을 지워도 남고, <b>앱을 지우거나 폰을 바꿀 때만</b> 백업하면 됩니다.";
+    $("btnBackup").textContent="백업 파일 보내기";
+    $("btnRestore").hidden=true;   // 앱 웹뷰는 파일 고르기를 못 한다 → 붙여넣기로 복원
+  }
+  $("neisFrom").value=iso(new Date(now.getFullYear(),now.getMonth(),1));
+  $("neisTo").value=iso(now);
+  applyHeader();
+  buildPeriodPicker();
+  normalize();
+  renderDay();
+  switchTab(state.roster.length?"home":"day");
+  if(SY&&!APP){
+    SY.init({
+      get:function(){return clone(state)},
+      set:function(o){replaceState(o)},
+      status:function(s,d){syncState=s;syncDetail=d;renderSyncUI()}
+    });
+  }else{syncState="unconfigured";renderSyncUI()}
+})();
+
+})();
+</script>
+
+</body>
+</html>
