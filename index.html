@@ -311,6 +311,15 @@ tbody tr:last-child td{border-bottom:none}
 .tpltokens button{font-size:12.5px;padding:4px 9px;font-family:"IBM Plex Mono",monospace}
 .tplprev{margin-top:12px;border:1px dashed var(--rule-strong);border-radius:8px;padding:10px 12px;background:var(--paper);font-size:14px;white-space:pre-wrap;line-height:1.55}
 .tplprev .cap{font-size:11.5px;color:var(--ink-faint);margin-bottom:4px;white-space:normal}
+.setsub{margin-bottom:4px}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px;color:var(--ink-soft);margin:0 0 8px}
+.mrow .rowmain{border:none;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.mrow .ck{flex:none;width:20px;height:20px;border:1.5px solid var(--rule-strong);border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-right:6px;color:#fff}
+.mrow.on{background:#eef3f8}
+.mrow.on .ck{background:var(--navy);border-color:var(--navy)}
+.chip.sent{background:var(--ok-t);color:var(--ok)}
+.setsub button{font-size:13px;padding:9px 2px}
+[data-subpane]>.section-label:first-child{margin-top:14px}
 details.adv{margin-top:18px;border-top:1px solid var(--rule);padding-top:6px}
 details.adv summary{cursor:pointer;font-size:12.5px;color:var(--ink-faint);padding:8px 0;list-style:none}
 details.adv summary::-webkit-details-marker{display:none}
@@ -465,7 +474,7 @@ details.adv[open] summary::before{content:"▾ "}
   <section id="paneSms" hidden>
     <div class="step google" id="smsIntro" hidden>
       <h3>📱 보호자 문자 (쓰고 싶은 분만)</h3>
-      <p>보호자 번호를 넣어 두면, 결석·지각한 학생 옆 <b>[문자]</b>를 누를 때 휴대폰 문자 앱이 <b>번호와 안내 문구가 채워진 채로</b> 열립니다. 선생님은 확인하고 보내기만 누르면 됩니다.</p>
+      <p>보호자 번호를 넣어 두면, 학생 옆 <b>[문자]</b>를 누를 때 휴대폰 문자 앱이 <b>번호와 안내 문구가 채워진 채로</b> 열립니다. 선생님은 확인하고 보내기만 누르면 됩니다.</p>
       <p>번호는 이 기기와 선생님 구글 드라이브에만 저장됩니다. 폰에서는 <b>연락처 앱에서 골라</b> 넣을 수 있습니다.</p>
       <button class="btn primary" id="smsGoContacts" type="button">보호자 번호 넣기</button>
     </div>
@@ -476,7 +485,7 @@ details.adv[open] summary::before{content:"▾ "}
       <button class="nav" id="smsNext" type="button" aria-label="다음 날">▶</button>
       <button class="nav" id="smsToday" type="button">오늘</button>
     </div>
-    <div class="section-label">이날 연락할 학생</div>
+    <div class="section-label" id="smsDayLabel">이날 연락할 학생</div>
     <div id="smsDay"></div>
 
     <div class="section-label">전체 공지 (갤럭시)</div>
@@ -490,7 +499,7 @@ details.adv[open] summary::before{content:"▾ "}
     </div>
     <div class="empty" id="smsAllNo" hidden></div>
 
-    <p class="hint" style="margin-top:14px">[문자]를 누를 때 채워지는 문구는 <button class="linkbtn" id="smsGoTpl" type="button">설정 → 문자 기본 문구</button>에서 바꿀 수 있습니다.</p>
+    <p class="hint" style="margin-top:14px">문자 방식(아침 미등교 / 출결 기록)과 문구는 <button class="linkbtn" id="smsGoTpl" type="button">설정 → 문자</button>에서 바꿀 수 있습니다.</p>
 
     <div class="section-label" id="smsContactsLabel">학생별 보호자 휴대폰 번호</div>
     <div class="actions" style="margin-top:0" id="cpBulkBox">
@@ -532,16 +541,13 @@ details.adv[open] summary::before{content:"▾ "}
 
   <!-- 설정 -->
   <section id="paneSet" hidden>
-    <div class="section-label">구글 드라이브 동기화 (폰·PC 같이 쓰기)</div>
-    <div id="syncBox">
-      <p class="hint" style="margin-top:0" id="syncText">—</p>
-      <div class="actions" style="margin-top:8px">
-        <button class="btn primary" id="btnConnect" type="button" data-sync-connect>구글 계정으로 연결</button>
-        <button class="btn" id="btnSyncNow" type="button" hidden>지금 동기화</button>
-        <button class="btn danger sm" id="btnDisconnect" type="button" hidden>연결 끊기</button>
-      </div>
+    <div class="seg setsub" id="setSub" role="tablist">
+      <button type="button" data-sub="cls">우리 반</button>
+      <button type="button" data-sub="roster">명단</button>
+      <button type="button" data-sub="sms">문자</button>
+      <button type="button" data-sub="data">동기화·백업</button>
     </div>
-
+    <div data-subpane="cls">
     <div class="section-label">우리 반</div>
     <div class="row2">
       <label class="fld" style="margin-top:0"><span>학교</span><input type="text" id="cfgSchool" placeholder="○○고등학교"></label>
@@ -556,18 +562,8 @@ details.adv[open] summary::before{content:"▾ "}
     <div class="actions"><button class="btn primary" id="btnCfgSave" type="button">저장</button></div>
     <p class="hint">하루 최대 교시 수는 수업이 가장 많은 날 기준으로 넣으세요. 출결 입력창의 교시 칸이 <b>조회 · 1~N교시 · 종례</b>로 만들어집니다. 나이스 칸 수보다 큰 교시(예: 7교시)는 나이스에서는 마지막 교시로 넣습니다.</p>
 
-    <div class="section-label" id="tplLabel">보호자 문자 기본 문구</div>
-    <p class="hint" style="margin-top:0">문자 탭에서 결석·지각한 학생 옆 <b>[문자]</b>를 누르면 이 문구가 채워집니다. 예시를 고르거나 직접 고쳐 쓰세요.</p>
-    <div class="tplpresets" id="tplPresets"></div>
-    <label class="fld"><span>문구 (직접 써도 됩니다)</span><textarea id="tplAtt" rows="4"></textarea></label>
-    <p class="hint">아래 낱말을 누르면 글자 자리에 들어갑니다. 보낼 때 실제 내용으로 바뀝니다.</p>
-    <div class="tpltokens" id="tplTokens"></div>
-    <div class="tplprev"><div class="cap">미리보기 (예: 홍길동, 결석)</div><div id="tplPrev"></div></div>
-    <div class="actions">
-      <button class="btn" id="tplReset" type="button">처음 문구로</button>
-      <button class="btn primary" id="tplSave" type="button">문구 저장</button>
     </div>
-
+    <div data-subpane="roster" hidden>
     <div class="section-label">학생 명단 <span class="mono" id="rosterCount" style="letter-spacing:0"></span></div>
     <div class="rlist" id="rlist" style="margin-top:0"></div>
     <div class="actions" style="margin-top:10px">
@@ -596,6 +592,39 @@ details.adv[open] summary::before{content:"▾ "}
       <button class="btn primary" id="btnPasteNew" type="button">명단 저장</button>
     </div>
 
+    </div>
+    <div data-subpane="sms" hidden>
+    <div class="section-label">문자 탭 방식</div>
+    <div class="seg" id="smsModeSeg">
+      <button type="button" data-v="morning">아침 미등교 연락</button>
+      <button type="button" data-v="record">출결 기록 보고 연락</button>
+    </div>
+    <p class="hint" id="smsModeHint"></p>
+
+    <div class="section-label" id="tplLabel">보호자 문자 기본 문구</div>
+    <p class="hint" style="margin-top:0">문자 탭에서 학생 옆 <b>[문자]</b>를 누르면 이 문구가 채워집니다. 예시를 고르거나 직접 고쳐 쓰세요.</p>
+    <div class="tplpresets" id="tplPresets"></div>
+    <label class="fld"><span>문구 (직접 써도 됩니다)</span><textarea id="tplAtt" rows="4"></textarea></label>
+    <p class="hint">아래 낱말을 누르면 글자 자리에 들어갑니다. 보낼 때 실제 내용으로 바뀝니다.</p>
+    <div class="tpltokens" id="tplTokens"></div>
+    <div class="tplprev"><div class="cap" id="tplPrevCap">미리보기</div><div id="tplPrev"></div></div>
+    <div class="actions">
+      <button class="btn" id="tplReset" type="button">처음 문구로</button>
+      <button class="btn primary" id="tplSave" type="button">문구 저장</button>
+    </div>
+
+    </div>
+    <div data-subpane="data" hidden>
+    <div class="section-label">구글 드라이브 동기화 (폰·PC 같이 쓰기)</div>
+    <div id="syncBox">
+      <p class="hint" style="margin-top:0" id="syncText">—</p>
+      <div class="actions" style="margin-top:8px">
+        <button class="btn primary" id="btnConnect" type="button" data-sync-connect>구글 계정으로 연결</button>
+        <button class="btn" id="btnSyncNow" type="button" hidden>지금 동기화</button>
+        <button class="btn danger sm" id="btnDisconnect" type="button" hidden>연결 끊기</button>
+      </div>
+    </div>
+
     <div class="section-label">백업</div>
     <p class="hint" style="margin-top:0" id="backupHint">기록은 <b>이 브라우저 안에만</b> 저장됩니다. 인터넷 사용 기록을 지울 때 <b>쿠키 및 사이트 데이터</b>를 체크하면 사라지니, 가끔 백업 파일을 받아두세요.</p>
     <div class="actions">
@@ -620,6 +649,7 @@ details.adv[open] summary::before{content:"▾ "}
       <button class="btn newsLink" type="button">새 소식 보기</button>
     </div>
     <div class="foot"><a href="privacy.html">개인정보처리방침</a><a href="terms.html">이용약관</a></div>
+    </div>
   </section>
 </div>
 
@@ -1627,7 +1657,7 @@ $("btnDisconnect").addEventListener("click",async function(){
 });
 $("syncPill").addEventListener("click",function(){
   if(syncState==="expired"||syncState==="off"){connectDrive();return}
-  switchTab("set");setTimeout(function(){$("syncBox").scrollIntoView({block:"center"})},50);
+  switchTab("set");showSetSub("data");setTimeout(function(){$("syncBox").scrollIntoView({block:"center"})},50);
 });
 $("homeConnect").addEventListener("click",connectDrive);
 $("startConnect").addEventListener("click",connectDrive);
@@ -1691,7 +1721,9 @@ var NEWS=[
     "<b>문자</b> 탭이 생겼어요 (쓰고 싶은 분만). 보호자 번호를 넣어 두면 결석·지각한 학생 옆 <b>[문자]</b>를 누를 때 문자 앱이 번호와 안내 문구가 채워진 채 열려요.",
     "안드로이드 폰에서는 <b>연락처 앱에서 골라</b> 보호자 번호를 넣을 수 있어요. 여러 명을 한꺼번에 골라도 학생 이름으로 알아서 맞춰 넣어요.",
     "보호자 모두에게 보내는 <b>전체 공지</b>도 있어요. 전체 공지는 <b>갤럭시(안드로이드)</b> 폰에서만 보낼 수 있어요.",
-    "<b>설정 → 보호자 문자 기본 문구</b>에서 예시를 고르거나 직접 써서 문자 문구를 바꿀 수 있어요."
+    "문자 탭은 <b>아침 미등교 연락</b> 방식이 기본이에요. 반 전체가 나오고, 아직 안 온 학생을 눌러 골라 한 명씩 문자를 보내요. 출결 입력한 학생만 보이게 하려면 <b>설정 → 문자</b>에서 바꾸세요.",
+    "<b>설정 → 문자</b>에서 예시를 고르거나 직접 써서 문자 문구를 바꿀 수 있어요.",
+    "<b>설정</b> 화면을 우리 반 · 명단 · 문자 · 동기화·백업 탭으로 나눴어요."
   ]},
   {d:"2026-12-04",items:[
     "처음 쓰는 분을 위한 <b>시작 화면</b>이 생겼어요. 다른 기기에서 쓰던 기록도 구글 연결 한 번으로 불러옵니다.",
@@ -1720,15 +1752,24 @@ Array.prototype.forEach.call(document.querySelectorAll(".newsLink"),function(b){
 /* ---------- 문자 (보호자 연락, 선택 기능) ----------
    문자는 직접 보내지 않는다. sms: 링크로 휴대폰 문자 앱을 번호·문구가 채워진 채 열고, 보내기는 선생님이 누른다. */
 var TPL_ATT="안녕하세요, {학교} {반} 담임입니다.\n{이름} 학생이 {날짜} {출결} 연락드립니다. 확인 부탁드립니다.";
-/* 설정 → 문자 기본 문구의 예시 */
-var TPL_PRESETS=[
-  {n:"기본",t:TPL_ATT},
-  {n:"짧게",t:"{이름} 학생이 {날짜} {출결} 연락드립니다. - {반} 담임"},
-  {n:"사유 여쭙기",t:"안녕하세요, {학교} {반} 담임입니다.\n{이름} 학생이 {날짜} {출결} 연락드립니다. 혹시 사유를 알려주시면 감사하겠습니다."},
-  {n:"서류 안내 포함",t:"안녕하세요, {학교} {반} 담임입니다.\n{이름} 학생이 {날짜} {출결} 연락드립니다. 증빙 서류(병원 진료확인서 등)가 있으면 학생 편에 보내주세요."},
-  {n:"안부 묻기",t:"안녕하십니까, {학교} {반} 담임교사입니다.\n{이름} 학생이 {날짜} {출결} 혹시 별일은 없는지 여쭙고자 연락드렸습니다. 편하실 때 회신 부탁드립니다."}
-];
-var TPL_TOKENS=["{이름}","{날짜}","{출결}","{사유}","{학교}","{반}"];
+var TPL_MORNING="안녕하세요, {학교} {반} 담임입니다.\n{이름} 학생이 아직 등교하지 않아 연락드립니다. 확인 부탁드립니다.";
+/* 설정 → 문자 기본 문구의 예시 (방식별) */
+var TPL_MODES={
+  morning:{key:"smsTplMorning",def:TPL_MORNING,tokens:["{이름}","{날짜}","{학교}","{반}"],sample:"홍길동",presets:[
+    {n:"기본",t:TPL_MORNING},
+    {n:"짧게",t:"{이름} 학생이 아직 등교하지 않아 연락드립니다. - {반} 담임"},
+    {n:"사정 여쭙기",t:"안녕하세요, {학교} {반} 담임입니다.\n{이름} 학생이 아직 등교하지 않았습니다. 혹시 사정이 있으면 알려주시면 감사하겠습니다."},
+    {n:"안부 묻기",t:"안녕하십니까, {학교} {반} 담임교사입니다.\n{이름} 학생이 아직 등교하지 않아 혹시 별일은 없는지 여쭙고자 연락드렸습니다. 편하실 때 회신 부탁드립니다."}
+  ]},
+  record:{key:"smsTplAtt",def:TPL_ATT,tokens:["{이름}","{날짜}","{출결}","{사유}","{학교}","{반}"],sample:"홍길동, 결석",presets:[
+    {n:"기본",t:TPL_ATT},
+    {n:"짧게",t:"{이름} 학생이 {날짜} {출결} 연락드립니다. - {반} 담임"},
+    {n:"사유 여쭙기",t:"안녕하세요, {학교} {반} 담임입니다.\n{이름} 학생이 {날짜} {출결} 연락드립니다. 혹시 사유를 알려주시면 감사하겠습니다."},
+    {n:"서류 안내 포함",t:"안녕하세요, {학교} {반} 담임입니다.\n{이름} 학생이 {날짜} {출결} 연락드립니다. 증빙 서류(병원 진료확인서 등)가 있으면 학생 편에 보내주세요."},
+    {n:"안부 묻기",t:"안녕하십니까, {학교} {반} 담임교사입니다.\n{이름} 학생이 {날짜} {출결} 혹시 별일은 없는지 여쭙고자 연락드렸습니다. 편하실 때 회신 부탁드립니다."}
+  ]}
+};
+function smsMode(){return state.cfg.smsMode==="record"?"record":"morning"}
 var TEL_RE=/(?:\+?82[-\s]?)?0?1[016789][-\s.]?\d{3,4}[-\s.]?\d{4}/g;
 function normTel(s){
   var d=String(s).replace(/\D/g,"");
@@ -1770,6 +1811,53 @@ function attMsg(e){
   v.출결=attPhrase(e);v.종류=e.type;v.사유=e.reason||"";v.서류=e.docKind||"결석신고서";
   return fillTpl(state.cfg.smsTplAtt||TPL_ATT,v);
 }
+function morningMsg(s,d){
+  var v=baseVars();v.이름=s.name;v.날짜=(d===iso(new Date())?"오늘("+korDate(d)+")":korDate(d));
+  return fillTpl(state.cfg.smsTplMorning||TPL_MORNING,v);
+}
+/* 아침 미등교 연락: 고른 학생(날짜별, 이 기기 화면에서만)과 [문자]를 누른 학생 표시 */
+var smsPick={},SENT_KEY="th_sms_sent";
+function sentGet(d){try{return (JSON.parse(localStorage.getItem(SENT_KEY)||"{}")[d])||[]}catch(e){return []}}
+function sentAdd(d,n){
+  var l=sentGet(d);if(l.indexOf(n)<0)l.push(n);
+  var o={};o[d]=l;localStorage.setItem(SENT_KEY,JSON.stringify(o)); // 하루치만 남긴다
+}
+function renderMorning(d,box){
+  var pick=smsPick[d]||(smsPick[d]={}),sent=sentGet(d);
+  var n=state.roster.filter(function(s){return pick[s.name]}).length;
+  var head=document.createElement("div");head.className="mhead";
+  head.innerHTML='<span>아직 안 온 학생을 눌러 고르세요 · <b>'+n+'명</b></span>';
+  if(n){var c=document.createElement("button");c.type="button";c.className="linkbtn";c.textContent="모두 해제";
+    c.addEventListener("click",function(){smsPick[d]={};renderSmsLists()});head.appendChild(c)}
+  box.appendChild(head);
+  if(!state.roster.length){box.insertAdjacentHTML("beforeend",'<div class="empty">설정에서 학생 명단을 먼저 넣어주세요.</div>');return}
+  var rows=document.createElement("div");rows.className="rows";
+  state.roster.forEach(function(s){
+    var on=!!pick[s.name],e=state.entries[key(d,s.no)],tels=telsOf(s.name);
+    var r=document.createElement("div");r.className="row mrow"+(on?" on":"");
+    var chips=(e&&e.type&&e.type!=="출석"?'<span class="chip '+e.type+'">'+e.type+'</span>':'')+
+      (sent.indexOf(s.name)>=0?'<span class="chip sent">보냄</span>':'');
+    r.innerHTML='<button type="button" class="rowmain" aria-pressed="'+on+'"><span class="ck">'+(on?"✓":"")+'</span><span class="n">'+esc(s.no)+
+      '</span><span class="nm">'+esc(s.name)+'</span><span class="mid">'+chips+'</span></button><div class="btns"></div>';
+    r.querySelector(".rowmain").addEventListener("click",function(){
+      if(pick[s.name])delete pick[s.name];else pick[s.name]=true;renderSmsLists();
+    });
+    if(on){
+      var b=r.querySelector(".btns"),msg=morningMsg(s,d);
+      if(tels.length){
+        var a=document.createElement("a");a.className="smsbtn";a.textContent="문자";a.href=smsHref(tels,msg);
+        a.setAttribute("aria-label",s.name+" 보호자에게 문자");
+        a.addEventListener("click",function(){sentAdd(d,s.name);setTimeout(renderSmsLists,300)});
+        b.appendChild(a);
+      }else{
+        var x=document.createElement("button");x.type="button";x.className="smsbtn off";x.textContent="번호 없음";
+        x.addEventListener("click",function(){focusContact(s.name)});b.appendChild(x);
+      }
+    }
+    rows.appendChild(r);
+  });
+  box.appendChild(rows);
+}
 function copyText(t,msg){
   function fallback(){
     var ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");
@@ -1808,6 +1896,10 @@ function renderSmsLists(){
   $("smsIntro").hidden=cnt>0;
   // 이날 연락할 학생
   var box=$("smsDay");box.innerHTML="";
+  var morning=smsMode()==="morning";
+  $("smsDayLabel").textContent=morning?"아침 미등교 연락":"출결 기록이 있는 학생";
+  if(morning)renderMorning(d,box);
+  else{
   var list=state.roster.map(function(s){return state.entries[key(d,s.no)]}).filter(function(e){return e&&e.type&&e.type!=="출석"});
   if(!list.length)box.innerHTML='<div class="empty">'+korDate(d)+'('+wd(d)+')에는 결석·지각·조퇴·결과가 없습니다.</div>';
   else{
@@ -1816,6 +1908,7 @@ function renderSmsLists(){
       rows.appendChild(smsRow(e,attMsg(e),'<span class="chip '+e.type+'">'+e.type+' · '+esc(e.reason)+'</span>'));
     });
     box.appendChild(rows);
+  }
   }
   // 전체 공지: 안드로이드(갤럭시)에서만. 아이폰·PC는 여러 명에게 여는 걸 막는다
   var all=allTels();
@@ -1917,45 +2010,76 @@ $("smsOpenAll").addEventListener("click",function(){
   if(!body){toast("보낼 내용을 먼저 적어 주세요");$("smsAllText").focus();return}
   location.href=smsHref(t,body);
 });
-/* 설정 → 보호자 문자 기본 문구 */
+/* 설정 → 문자: 방식 + 기본 문구 */
+var MODE_HINT={
+  morning:"<b>아침 미등교 연락</b>: 문자 탭에 반 전체가 나오고, 아직 안 온 학생을 눌러 고른 뒤 한 명씩 <b>[문자]</b>를 보냅니다. 출결을 입력하기 전, 아침 조회 시간에 쓰기 좋습니다.",
+  record:"<b>출결 기록 보고 연락</b>: 출결 탭에 결석·지각·조퇴·결과를 입력한 학생만 문자 탭에 나오고, 출결 내용이 문구에 들어갑니다."
+};
+function curTpl(){return TPL_MODES[smsMode()]}
 function tplSample(t){
-  var v=baseVars();v.이름="홍길동";v.날짜="오늘("+korDate(iso(new Date()))+")";v.출결="등교하지 않아";
-  v.종류="결석";v.사유="질병";v.서류="결석신고서";
+  var m=smsMode(),v=baseVars();v.이름="홍길동";v.날짜="오늘("+korDate(iso(new Date()))+")";
+  v.출결="등교하지 않아";v.종류="결석";v.사유="질병";v.서류="결석신고서";
   if(!v.학교)v.학교="○○고등학교";if(!v.반)v.반="2학년 1반";
   return fillTpl(t,v);
 }
 function renderTplUI(){
-  var t=$("tplAtt").value;
+  var t=$("tplAtt").value,T=curTpl();
   $("tplPrev").textContent=t.trim()?tplSample(t):"(문구가 비어 있으면 기본 문구로 보냅니다)";
   Array.prototype.forEach.call($("tplPresets").children,function(b,i){
-    b.setAttribute("aria-pressed",TPL_PRESETS[i].t===t.trim()?"true":"false");
+    b.setAttribute("aria-pressed",T.presets[i].t===t.trim()?"true":"false");
   });
 }
-function renderTplSettings(){$("tplAtt").value=state.cfg.smsTplAtt||TPL_ATT;renderTplUI()}
-TPL_PRESETS.forEach(function(p){
-  var b=document.createElement("button");b.type="button";b.textContent=p.n;
-  b.addEventListener("click",function(){$("tplAtt").value=p.t;renderTplUI()});
-  $("tplPresets").appendChild(b);
-});
-TPL_TOKENS.forEach(function(k){
-  var b=document.createElement("button");b.type="button";b.textContent=k;
-  b.addEventListener("click",function(){
-    var ta=$("tplAtt"),a=ta.selectionStart==null?ta.value.length:ta.selectionStart,z=ta.selectionEnd==null?a:ta.selectionEnd;
-    ta.value=ta.value.slice(0,a)+k+ta.value.slice(z);ta.focus();ta.setSelectionRange(a+k.length,a+k.length);renderTplUI();
+function renderTplSettings(){
+  var m=smsMode(),T=TPL_MODES[m];
+  Array.prototype.forEach.call(document.querySelectorAll("#smsModeSeg button"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-v")===m?"true":"false")});
+  $("smsModeHint").innerHTML=MODE_HINT[m];
+  $("tplLabel").textContent="보호자 문자 기본 문구 · "+(m==="morning"?"아침 미등교":"출결 기록");
+  $("tplPrevCap").textContent="미리보기 (예: "+T.sample+")";
+  var pp=$("tplPresets");pp.innerHTML="";
+  T.presets.forEach(function(p){
+    var b=document.createElement("button");b.type="button";b.textContent=p.n;
+    b.addEventListener("click",function(){$("tplAtt").value=p.t;renderTplUI()});pp.appendChild(b);
   });
-  $("tplTokens").appendChild(b);
+  var tk=$("tplTokens");tk.innerHTML="";
+  T.tokens.forEach(function(k){
+    var b=document.createElement("button");b.type="button";b.textContent=k;
+    b.addEventListener("click",function(){
+      var ta=$("tplAtt"),a=ta.selectionStart==null?ta.value.length:ta.selectionStart,z=ta.selectionEnd==null?a:ta.selectionEnd;
+      ta.value=ta.value.slice(0,a)+k+ta.value.slice(z);ta.focus();ta.setSelectionRange(a+k.length,a+k.length);renderTplUI();
+    });
+    tk.appendChild(b);
+  });
+  $("tplAtt").value=state.cfg[T.key]||T.def;
+  renderTplUI();
+}
+Array.prototype.forEach.call(document.querySelectorAll("#smsModeSeg button"),function(b){
+  b.addEventListener("click",function(){
+    state.cfg.smsMode=b.getAttribute("data-v");save();renderTplSettings();
+    toast(b.textContent+" 방식으로 바꿨습니다");
+  });
 });
 $("tplAtt").addEventListener("input",renderTplUI);
 $("tplSave").addEventListener("click",function(){
-  var a=$("tplAtt").value.trim();
-  state.cfg.smsTplAtt=(a&&a!==TPL_ATT)?a:"";delete state.cfg.smsTplDoc;
+  var T=curTpl(),a=$("tplAtt").value.trim();
+  state.cfg[T.key]=(a&&a!==T.def)?a:"";delete state.cfg.smsTplDoc;
   save();renderTplSettings();toast("문자 문구를 저장했습니다");
 });
 $("tplReset").addEventListener("click",function(){
-  state.cfg.smsTplAtt="";delete state.cfg.smsTplDoc;save();renderTplSettings();toast("처음 문구로 되돌렸습니다");
+  state.cfg[curTpl().key]="";delete state.cfg.smsTplDoc;save();renderTplSettings();toast("처음 문구로 되돌렸습니다");
 });
+/* 설정 안의 작은 탭 */
+var setSub="cls";
+function showSetSub(k){
+  setSub=k;
+  Array.prototype.forEach.call(document.querySelectorAll("#setSub button"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-sub")===k?"true":"false")});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-subpane]"),function(p){p.hidden=p.getAttribute("data-subpane")!==k});
+}
+Array.prototype.forEach.call(document.querySelectorAll("#setSub button"),function(b){
+  b.addEventListener("click",function(){showSetSub(b.getAttribute("data-sub"));window.scrollTo(0,0)});
+});
+showSetSub("cls");
 $("smsGoTpl").addEventListener("click",function(){
-  switchTab("set");setTimeout(function(){var el=$("tplLabel");window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-120)},50);
+  switchTab("set");showSetSub("sms");setTimeout(function(){var el=$("tplLabel");window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-120)},50);
 });
 
 /* ---------- 나이스 입력 계획 · 확장 프로그램 ---------- */
