@@ -19,11 +19,12 @@
   var ON_KEY = "th_drive_on";
   var EMAIL_KEY = "th_drive_email"; // 자동 재연결 때 계정 고르기 창을 건너뛰려고 기억
   var RENEW_BEFORE = 10 * 60000;    // 만료 10분 전부터는 화면을 누를 때 미리 새 열쇠를 받는다
-  var BLOCKS = ["cfg", "roster", "timetable"];
+  var BLOCKS = ["cfg", "roster", "timetable", "contacts"]; // contacts: 보호자 연락처(선택 기능)
 
   /* ---------- 고친 시각 찍기 ---------- */
   function now() { return Date.now(); }
   function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  function isEmpty(v) { return v == null || (typeof v === "object" && Object.keys(v).length === 0); }
   function stripU(e) { if (!e) return e; var c = {}; for (var k in e) if (k !== "u") c[k] = e[k]; return c; }
 
   /* 직전 저장본(prev)과 비교해서, 바뀐 부분에만 시각을 찍는다. */
@@ -33,7 +34,8 @@
     state._del = state._del || {};
     BLOCKS.forEach(function (b) {
       if (prev && !same(state[b], prev[b])) state._meta[b] = t;
-      else if (!state._meta[b]) state._meta[b] = (prev && prev._meta && prev._meta[b]) || t;
+      // 한 번도 안 쓴 빈 덩어리는 시각 0 → 다른 기기에 있는 내용을 빈 값으로 덮어쓰지 않는다
+      else if (!state._meta[b]) state._meta[b] = (prev && prev._meta && prev._meta[b]) || (isEmpty(state[b]) ? 0 : t);
     });
     var pe = (prev && prev.entries) || {};
     for (var k in state.entries) {

@@ -203,6 +203,18 @@ h1{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
 .news .btn{width:100%;margin-top:16px}
 .foot{margin-top:24px;font-size:13px;color:var(--ink-soft);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 .foot a{color:var(--navy)}
+/* 문자 */
+.smsbtn{flex:none;align-self:center;margin:0 4px 0 0;padding:7px 12px;border-radius:14px;font-size:12px;font-weight:600;
+  white-space:nowrap;background:var(--navy);color:var(--navy-ink);border:1px solid var(--navy);text-decoration:none}
+.smsbtn.ghost2{background:var(--surface);color:var(--ink-soft);border-color:var(--rule-strong)}
+.smsbtn.off{background:var(--surface-2);color:var(--ink-faint);border-color:var(--rule)}
+.row .btns{display:flex;align-items:center;gap:4px;padding-right:9px;flex:none}
+#paneSms .rowmain{overflow:hidden;padding-right:6px}
+.crow{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 13px;background:var(--surface)}
+.crow .n{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink-faint);width:22px;flex:none;text-align:right}
+.crow .nm{font-size:14.5px;font-weight:600;width:60px;flex:none;word-break:keep-all}
+.crow input{flex:1;min-width:0;padding:8px 9px;font-size:14px}
+.crow .pick{flex:none;border:1px solid var(--rule-strong);background:var(--surface);border-radius:6px;padding:7px 9px;font-size:15px;line-height:1}
 .linkbtn{background:none;border:none;padding:0;color:var(--navy);text-decoration:underline;font-size:inherit}
 .foot button{background:none;border:none;padding:0;color:var(--navy);text-decoration:underline;font-size:13px}
 
@@ -343,6 +355,7 @@ details.adv[open] summary::before{content:"▾ "}
       <button role="tab" data-tab="home" aria-selected="true">홈</button>
       <button role="tab" data-tab="day" aria-selected="false">출결</button>
       <button role="tab" data-tab="doc" aria-selected="false">서류<span class="badge zero" id="docBadge">0</span></button>
+      <button role="tab" data-tab="sms" aria-selected="false">문자</button>
       <button role="tab" data-tab="tt" aria-selected="false">시간표</button>
       <button role="tab" data-tab="month" aria-selected="false">월말·나이스</button>
       <button role="tab" data-tab="set" aria-selected="false">설정</button>
@@ -438,6 +451,55 @@ details.adv[open] summary::before{content:"▾ "}
     <div id="docPending"></div>
     <div class="section-label">받은 서류</div>
     <div id="docDone"></div>
+  </section>
+
+  <!-- 문자 (보호자 연락, 선택 기능) -->
+  <section id="paneSms" hidden>
+    <div class="step google" id="smsIntro" hidden>
+      <h3>📱 보호자 문자 (쓰고 싶은 분만)</h3>
+      <p>보호자 번호를 넣어 두면, 결석·지각한 학생 옆 <b>[문자]</b>를 누를 때 휴대폰 문자 앱이 <b>번호와 안내 문구가 채워진 채로</b> 열립니다. 선생님은 확인하고 보내기만 누르면 됩니다.</p>
+      <p>번호는 이 기기와 선생님 구글 드라이브에만 저장됩니다. 폰에서는 <b>연락처 앱에서 골라</b> 넣을 수 있습니다.</p>
+      <button class="btn primary" id="smsGoContacts" type="button">보호자 번호 넣기</button>
+    </div>
+
+    <div class="datebar">
+      <button class="nav" id="smsPrev" type="button" aria-label="이전 날">◀</button>
+      <input type="date" id="smsDate">
+      <button class="nav" id="smsNext" type="button" aria-label="다음 날">▶</button>
+      <button class="nav" id="smsToday" type="button">오늘</button>
+    </div>
+    <div class="section-label">이날 연락할 학생</div>
+    <div id="smsDay"></div>
+
+    <div class="section-label">서류 요청</div>
+    <div id="smsDoc"></div>
+
+    <div class="section-label">전체 공지</div>
+    <label class="fld" style="margin-top:0"><span>보호자 모두에게 보낼 내용</span>
+      <textarea id="smsAllText" placeholder="예) 내일은 단축수업으로 12시 30분에 하교합니다."></textarea></label>
+    <div class="actions" style="margin-top:10px">
+      <button class="btn" id="smsCopyTels" type="button">번호 전체 복사</button>
+      <button class="btn primary" id="smsOpenAll" type="button">문자 앱으로 열기</button>
+    </div>
+    <p class="hint">여러 명에게 한 번에 열면 폰 설정에 따라 <b>단체 대화방</b>으로 갈 수 있습니다. 한 명씩 따로 보내려면 <b>번호 전체 복사</b> 후 쓰시는 일괄 문자 앱에 붙여넣으세요.</p>
+
+    <details class="adv">
+      <summary>문자 문구 바꾸기</summary>
+      <p class="hint" style="margin-top:0">넣을 수 있는 말: <span class="mono">{학교} {반} {이름} {날짜} {출결} {종류} {사유} {서류}</span></p>
+      <label class="fld"><span>출결 안내</span><textarea id="tplAtt"></textarea></label>
+      <label class="fld"><span>서류 요청</span><textarea id="tplDoc"></textarea></label>
+      <div class="actions" style="margin-top:8px">
+        <button class="btn sm" id="tplReset" type="button">처음 문구로</button>
+        <button class="btn primary sm" id="tplSave" type="button">문구 저장</button>
+      </div>
+    </details>
+
+    <div class="section-label" id="smsContactsLabel">보호자 연락처</div>
+    <div class="actions" style="margin-top:0" id="cpBulkBox">
+      <button class="btn" id="cpBulk" type="button">📇 연락처 앱에서 한꺼번에 가져오기</button>
+    </div>
+    <p class="hint" id="cpHint"></p>
+    <div class="rows" id="smsContacts" style="margin-top:10px"></div>
   </section>
 
   <!-- 월말 -->
@@ -657,6 +719,7 @@ var state={
   roster:[],
   entries:{},
   timetable:{},     // "요일(0=월)-교시": "과목"
+  contacts:{},      // 보호자 연락처(선택): "학생이름": {tel:"010-…, 010-…"}
   _meta:{},         // 동기화용: 덩어리별 마지막 수정 시각
   _del:{}           // 동기화용: 지운 기록의 시각
 };
@@ -742,6 +805,7 @@ function replaceState(o){
   state.roster=Array.isArray(o.roster)?o.roster:[];
   state.entries=o.entries||{};
   state.timetable=o.timetable||{};
+  state.contacts=o.contacts||{};
   state._meta=o._meta||{};
   state._del=o._del||{};
   normalize();
@@ -768,6 +832,7 @@ function normalize(){
   }
   if(!Array.isArray(state.roster))state.roster=[];
   if(!state.timetable||typeof state.timetable!=="object")state.timetable={};
+  if(!state.contacts||typeof state.contacts!=="object")state.contacts={};
   if(!state._meta)state._meta={};
   if(!state._del)state._del={};
 }
@@ -786,6 +851,7 @@ function load(){
     if(Array.isArray(c.roster))state.roster=c.roster;
     if(c.entries&&typeof c.entries==="object")state.entries=c.entries;
     if(c.timetable&&typeof c.timetable==="object")state.timetable=c.timetable;
+    if(c.contacts&&typeof c.contacts==="object")state.contacts=c.contacts;
     if(c._meta)state._meta=c._meta;
     if(c._del)state._del=c._del;
   }catch(e){}
@@ -1012,6 +1078,7 @@ function renderAll(){
   if(tab==="home")renderHome();
   if(tab==="tt")renderTT();
   if(tab==="doc")renderDoc();
+  if(tab==="sms")renderSms();
   if(tab==="month")renderMonth();
   if(tab==="set")renderRoster();
 }
@@ -1159,6 +1226,8 @@ function switchTab(t){
   $("paneTT").hidden=t!=="tt";
   $("paneDay").hidden=t!=="day"||start;
   $("paneDoc").hidden=t!=="doc";
+  $("paneSms").hidden=t!=="sms";
+  if(t==="sms")renderSms();
   $("paneMonth").hidden=t!=="month";
   $("paneSet").hidden=t!=="set";
   if(t==="home")renderHome();
@@ -1357,6 +1426,7 @@ async function restoreFromText(text){
   state.roster=Array.isArray(o.roster)?o.roster:[];
   state.entries=o.entries||{};
   if(o.timetable)state.timetable=o.timetable;
+  if(o.contacts)state.contacts=o.contacts;
   // 백업의 수정 시각은 버리고 "지금 고친 것"으로 친다 → 드라이브에도 백업 내용이 이긴다
   for(var ek in state.entries){if(state.entries[ek])delete state.entries[ek].u}
   state._meta={};
@@ -1398,7 +1468,7 @@ $("btnCopyState").addEventListener("click",function(){
 $("btnWipe").addEventListener("click",async function(){
   if(!(await askConfirm("명단과 기록을 전부 지웁니다. 되돌릴 수 없습니다.","계속",true)))return;
   if(!(await askConfirm("정말 지울까요?\n백업 파일을 먼저 받아두는 걸 권합니다.","전부 지우기",true)))return;
-  state.roster=[];state.entries={};
+  state.roster=[];state.entries={};state.contacts={};
   save();applyHeader();renderSettings();renderAll();
   toast("전부 지웠습니다");
 });
@@ -1606,6 +1676,11 @@ var FEEDBACK="songchiun598@gmail.com";
 })();
 /* 새 기능을 올릴 때마다 맨 위에 한 덩어리 추가 (날짜가 버전 역할) */
 var NEWS=[
+  {d:"2026-12-05",items:[
+    "<b>문자</b> 탭이 생겼어요 (쓰고 싶은 분만). 보호자 번호를 넣어 두면 결석·지각한 학생 옆 <b>[문자]</b>를 누를 때 문자 앱이 번호와 안내 문구가 채워진 채 열려요.",
+    "안드로이드 폰에서는 <b>연락처 앱에서 골라</b> 보호자 번호를 넣을 수 있어요. 여러 명을 한꺼번에 골라도 학생 이름으로 알아서 맞춰 넣어요.",
+    "서류 안 낸 학생에게 보내는 <b>서류 요청 문자</b>, 보호자 모두에게 보내는 <b>전체 공지</b>도 있어요. 쓰시던 일괄 문자 앱에 붙여넣을 수 있게 <b>번호 전체 복사</b>도 넣었어요."
+  ]},
   {d:"2026-12-04",items:[
     "처음 쓰는 분을 위한 <b>시작 화면</b>이 생겼어요. 다른 기기에서 쓰던 기록도 구글 연결 한 번으로 불러옵니다.",
     "구글 연결이 1시간마다 끊기던 불편: 이제 <b>화면을 누르면 저절로 다시 연결</b>돼요.",
@@ -1629,6 +1704,223 @@ $("newsOk").addEventListener("click",closeNews);
 $("newsBox").addEventListener("click",function(e){if(e.target===$("newsBox"))closeNews()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("newsBox").hidden)closeNews()});
 Array.prototype.forEach.call(document.querySelectorAll(".newsLink"),function(b){b.addEventListener("click",function(){showNews(true)})});
+
+/* ---------- 문자 (보호자 연락, 선택 기능) ----------
+   문자는 직접 보내지 않는다. sms: 링크로 휴대폰 문자 앱을 번호·문구가 채워진 채 열고, 보내기는 선생님이 누른다. */
+var TPL_ATT="안녕하세요, {학교} {반} 담임입니다.\n{이름} 학생이 {날짜} {출결} 연락드립니다. 확인 부탁드립니다.";
+var TPL_DOC="안녕하세요, {학교} {반} 담임입니다.\n{이름} 학생 {날짜} {종류}({사유}) 관련 증빙 서류({서류})를 아직 받지 못했습니다. 학생 편에 보내주시면 감사하겠습니다.";
+var TEL_RE=/(?:\+?82[-\s]?)?0?1[016789][-\s.]?\d{3,4}[-\s.]?\d{4}/g;
+function normTel(s){
+  var d=String(s).replace(/\D/g,"");
+  if(d.indexOf("82")===0)d="0"+d.slice(2);
+  if(d.length===10&&d[0]==="1")d="0"+d;
+  return d.length===11?d.slice(0,3)+"-"+d.slice(3,7)+"-"+d.slice(7):d.length===10?d.slice(0,3)+"-"+d.slice(3,6)+"-"+d.slice(6):"";
+}
+function parseTels(s){
+  var out=[];(String(s||"").match(TEL_RE)||[]).forEach(function(t){t=normTel(t);if(t&&out.indexOf(t)<0)out.push(t)});
+  return out;
+}
+function telsOf(name){var c=state.contacts[name];return c?parseTels(c.tel):[]}
+function setTels(name,arr){
+  if(arr.length)state.contacts[name]={tel:arr.join(", ")};else delete state.contacts[name];
+}
+function contactCount(){return state.roster.filter(function(s){return telsOf(s.name).length}).length}
+var IS_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
+function smsHref(tels,body){return "sms:"+tels.join(",")+(IS_IOS?"&":"?")+"body="+encodeURIComponent(body)}
+function fillTpl(t,v){
+  var s=String(t).replace(/\{(학교|반|이름|날짜|출결|종류|사유|서류)\}/g,function(m,k){return v[k]==null?"":v[k]});
+  return s.replace(/[ \t]{2,}/g," ").replace(/ +\n/g,"\n").replace(/\n +/g,"\n").trim();
+}
+function baseVars(){
+  var c=state.cfg;
+  return {학교:c.school||"",반:(c.grade&&c.cls)?(c.grade+"학년 "+c.cls+"반"):""};
+}
+function korDate(d){var p=parseISO(d);return (p.getMonth()+1)+"월 "+p.getDate()+"일"}
+function attPhrase(e){
+  var nums=(e.periods||[]).filter(function(p){return /^\d+$/.test(p)}).map(Number).sort(function(a,b){return a-b});
+  if(e.type==="결석")return "등교하지 않아";
+  if(e.type==="지각")return "지각하여";
+  if(e.type==="조퇴")return (nums.length?nums[0]+"교시에 ":"")+"조퇴하여";
+  if(e.type==="결과")return (nums.length?nums.join("·")+"교시 ":"")+"수업에 참여하지 않아";
+  return e.type+"하여";
+}
+function attMsg(e){
+  var v=baseVars();v.이름=e.name;v.날짜=(e.date===iso(new Date())?"오늘("+korDate(e.date)+")":korDate(e.date));
+  v.출결=attPhrase(e);v.종류=e.type;v.사유=e.reason||"";v.서류=e.docKind||"결석신고서";
+  return fillTpl(state.cfg.smsTplAtt||TPL_ATT,v);
+}
+function docMsg(e){
+  var v=baseVars();v.이름=e.name;v.날짜=korDate(e.date);v.출결=attPhrase(e);
+  v.종류=e.type;v.사유=e.reason||"";v.서류=e.docKind||"결석신고서";
+  return fillTpl(state.cfg.smsTplDoc||TPL_DOC,v);
+}
+function copyText(t,msg){
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");
+    ta.style.position="fixed";ta.style.top="0";ta.style.opacity="0";document.body.appendChild(ta);ta.select();
+    var ok=false;try{ok=document.execCommand("copy")}catch(e){}ta.remove();
+    toast(ok?(msg||"복사했습니다"):"복사하지 못했습니다");
+  }
+  try{navigator.clipboard.writeText(t).then(function(){toast(msg||"복사했습니다")},fallback)}catch(e){fallback()}
+}
+/* 학생 한 줄 + [문자] [복사] */
+function smsRow(e,msg,chipHtml){
+  var tels=telsOf(e.name);
+  var r=document.createElement("div");r.className="row";r.setAttribute("data-t",e.type);
+  r.innerHTML='<div class="rowmain" style="cursor:default"><span class="n">'+esc(e.no)+'</span><span class="nm">'+esc(e.name)+
+    '</span><span class="mid">'+chipHtml+'</span></div><div class="btns"></div>';
+  var b=r.querySelector(".btns");
+  if(tels.length){
+    var a=document.createElement("a");a.className="smsbtn";a.textContent="문자";a.href=smsHref(tels,msg);
+    a.setAttribute("aria-label",e.name+" 보호자에게 문자");b.appendChild(a);
+  }else{
+    var n=document.createElement("button");n.type="button";n.className="smsbtn off";n.textContent="번호 없음";
+    n.addEventListener("click",function(){focusContact(e.name)});b.appendChild(n);
+  }
+  var c=document.createElement("button");c.type="button";c.className="smsbtn ghost2";c.textContent="복사";
+  c.addEventListener("click",function(){copyText(msg,"문구를 복사했습니다")});b.appendChild(c);
+  return r;
+}
+function renderSms(){
+  renderSmsLists();
+  $("tplAtt").value=state.cfg.smsTplAtt||TPL_ATT;
+  $("tplDoc").value=state.cfg.smsTplDoc||TPL_DOC;
+  renderContacts();
+}
+/* 연락할 학생·서류 요청·전체 공지 (번호 칸을 고칠 때 이 부분만 다시 그린다 → 입력 중인 칸이 안 흔들림) */
+function renderSmsLists(){
+  var d=$("smsDate").value||iso(new Date());$("smsDate").value=d;
+  var cnt=contactCount();
+  $("smsIntro").hidden=cnt>0;
+  // 이날 연락할 학생
+  var box=$("smsDay");box.innerHTML="";
+  var list=state.roster.map(function(s){return state.entries[key(d,s.no)]}).filter(function(e){return e&&e.type&&e.type!=="출석"});
+  if(!list.length)box.innerHTML='<div class="empty">'+korDate(d)+'('+wd(d)+')에는 결석·지각·조퇴·결과가 없습니다.</div>';
+  else{
+    var rows=document.createElement("div");rows.className="rows";
+    list.forEach(function(e){
+      rows.appendChild(smsRow(e,attMsg(e),'<span class="chip '+e.type+'">'+e.type+' · '+esc(e.reason)+'</span>'));
+    });
+    box.appendChild(rows);
+  }
+  // 서류 요청
+  var db=$("smsDoc");db.innerHTML="";
+  var pend=pendingDocs().slice().sort(function(a,b){return a.date<b.date?-1:1});
+  if(!pend.length)db.innerHTML='<div class="empty">받아야 할 서류가 없습니다.</div>';
+  else{
+    var rs=document.createElement("div");rs.className="rows";
+    pend.forEach(function(e){
+      rs.appendChild(smsRow(e,docMsg(e),'<span class="chip doc over">'+esc(e.date.slice(5).replace("-","/"))+' '+esc(e.type)+'</span>'));
+    });
+    db.appendChild(rs);
+  }
+  // 전체 공지
+  var all=allTels();
+  $("smsOpenAll").textContent=all.length?"문자 앱으로 열기 ("+all.length+"개 번호)":"문자 앱으로 열기";
+  $("smsContactsLabel").textContent="보호자 연락처 "+cnt+"/"+state.roster.length+"명";
+}
+function allTels(){
+  var out=[];state.roster.forEach(function(s){telsOf(s.name).forEach(function(t){if(out.indexOf(t)<0)out.push(t)})});
+  return out;
+}
+/* 보호자 연락처 목록 */
+var CP_OK=("contacts" in navigator)&&("ContactsManager" in window);
+function renderContacts(){
+  var cnt=contactCount();
+  $("smsContactsLabel").textContent="보호자 연락처 "+cnt+"/"+state.roster.length+"명";
+  $("cpBulkBox").hidden=!CP_OK;
+  $("cpHint").innerHTML=CP_OK
+    ? "연락처 앱에서 여러 명을 고르면, 저장된 이름에 <b>학생 이름이 들어 있는 연락처</b>(예: 홍길동 어머니)를 찾아 자동으로 넣습니다. 번호 칸에 직접 적어도 됩니다."
+    : "번호 칸에 직접 적으세요. 여러 번호는 쉼표로 구분합니다. <b>안드로이드 폰의 크롬</b>(또는 홈 화면에 추가한 앱)에서는 연락처 앱에서 바로 고를 수 있습니다.";
+  var box=$("smsContacts");box.innerHTML="";
+  if(!state.roster.length){box.innerHTML='<div class="crow" style="color:var(--ink-faint)">설정에서 학생 명단을 먼저 넣어주세요.</div>';return}
+  state.roster.forEach(function(s){
+    var r=document.createElement("div");r.className="crow";
+    r.innerHTML='<span class="n">'+esc(s.no)+'</span><span class="nm">'+esc(s.name)+'</span>';
+    var inp=document.createElement("input");inp.type="tel";inp.inputMode="tel";inp.placeholder="010-0000-0000";
+    inp.value=telsOf(s.name).join(", ");inp.setAttribute("data-name",s.name);
+    inp.setAttribute("aria-label",s.name+" 보호자 번호");
+    inp.addEventListener("change",function(){
+      var arr=parseTels(inp.value);
+      if(inp.value.trim()&&!arr.length){toast("휴대폰 번호 형식이 아닙니다");return}
+      setTels(s.name,arr);save();inp.value=arr.join(", ");
+      renderSmsLists();
+      toast(arr.length?s.name+" 보호자 번호 저장":s.name+" 보호자 번호 지움");
+    });
+    r.appendChild(inp);
+    if(CP_OK){
+      var p=document.createElement("button");p.type="button";p.className="pick";p.textContent="📇";
+      p.setAttribute("aria-label",s.name+" 보호자를 연락처에서 고르기");
+      p.addEventListener("click",function(){pickFor(s.name)});
+      r.appendChild(p);
+    }
+    box.appendChild(r);
+  });
+}
+function focusContact(name){
+  switchTab("sms");
+  setTimeout(function(){
+    var el=document.querySelector('#smsContacts input[data-name="'+(window.CSS&&CSS.escape?CSS.escape(name):name)+'"]');
+    if(el){el.scrollIntoView({block:"center"});el.focus()}
+  },60);
+}
+function contactTels(c){var out=[];(c.tel||[]).forEach(function(t){var n=normTel(t);if(n&&/^01/.test(n)&&out.indexOf(n)<0)out.push(n)});return out}
+async function pickFor(name){
+  try{
+    var r=await navigator.contacts.select(["name","tel"],{multiple:false});
+    if(!r||!r.length)return;
+    var tels=contactTels(r[0]);
+    if(!tels.length){toast("고른 연락처에 휴대폰 번호가 없습니다");return}
+    var cur=telsOf(name);tels.forEach(function(t){if(cur.indexOf(t)<0)cur.push(t)});
+    setTels(name,cur);save();renderSms();toast(name+" 보호자 번호 저장");
+  }catch(e){toast("연락처를 열지 못했습니다")}
+}
+$("cpBulk").addEventListener("click",async function(){
+  try{
+    var r=await navigator.contacts.select(["name","tel"],{multiple:true});
+    if(!r||!r.length)return;
+    // 이름이 긴 학생부터 맞춰야 "김민"이 "김민준"을 가로채지 않는다
+    var names=state.roster.map(function(s){return s.name}).sort(function(a,b){return b.length-a.length});
+    var hit=0,miss=[];
+    r.forEach(function(c){
+      var nm=(c.name||[]).join(" ");
+      var who=names.filter(function(n){return nm.indexOf(n)>-1})[0];
+      var tels=contactTels(c);
+      if(!who||!tels.length){if(nm)miss.push(nm);return}
+      var cur=telsOf(who);tels.forEach(function(t){if(cur.indexOf(t)<0)cur.push(t)});
+      setTels(who,cur);hit++;
+    });
+    if(hit)save();
+    renderSms();
+    toast(hit+"개 연락처를 넣었습니다"+(miss.length?" · 못 맞춘 "+miss.length+"개는 학생 옆 📇로 골라 주세요":""));
+  }catch(e){toast("연락처를 열지 못했습니다")}
+});
+$("smsGoContacts").addEventListener("click",function(){
+  var el=$("smsContactsLabel");el.scrollIntoView({block:"start"});
+  if(CP_OK)$("cpBulk").focus();else{var i=document.querySelector("#smsContacts input");if(i)i.focus()}
+});
+$("smsPrev").addEventListener("click",function(){$("smsDate").value=addDays($("smsDate").value,-1);renderSms()});
+$("smsNext").addEventListener("click",function(){$("smsDate").value=addDays($("smsDate").value,1);renderSms()});
+$("smsToday").addEventListener("click",function(){$("smsDate").value=iso(new Date());renderSms()});
+$("smsDate").addEventListener("change",renderSms);
+$("smsCopyTels").addEventListener("click",function(){
+  var t=allTels();if(!t.length){toast("저장된 보호자 번호가 없습니다");return}
+  copyText(t.join("\n"),t.length+"개 번호를 복사했습니다");
+});
+$("smsOpenAll").addEventListener("click",function(){
+  var t=allTels(),body=$("smsAllText").value.trim();
+  if(!t.length){toast("저장된 보호자 번호가 없습니다");return}
+  if(!body){toast("보낼 내용을 먼저 적어 주세요");$("smsAllText").focus();return}
+  location.href=smsHref(t,body);
+});
+$("tplSave").addEventListener("click",function(){
+  var a=$("tplAtt").value.trim(),d=$("tplDoc").value.trim();
+  state.cfg.smsTplAtt=(a&&a!==TPL_ATT)?a:"";state.cfg.smsTplDoc=(d&&d!==TPL_DOC)?d:"";
+  save();renderSms();toast("문구를 저장했습니다");
+});
+$("tplReset").addEventListener("click",function(){
+  state.cfg.smsTplAtt="";state.cfg.smsTplDoc="";save();renderSms();toast("처음 문구로 되돌렸습니다");
+});
 
 /* ---------- 나이스 입력 계획 · 확장 프로그램 ---------- */
 var extReady=false;
