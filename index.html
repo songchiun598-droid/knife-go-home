@@ -322,7 +322,13 @@ tbody tr:last-child td{border-bottom:none}
 .bulk .prev{font-size:14px;white-space:pre-wrap;line-height:1.55;background:var(--paper);border-radius:6px;padding:8px 10px}
 .bulk .btn{width:100%}
 .chip.sent{background:var(--ok-t);color:var(--ok)}
-.setsub button{font-size:13px;padding:9px 2px}
+.setsub button{font-size:12.5px;padding:9px 1px;word-break:keep-all}
+.tcrow{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 13px;background:var(--surface)}
+.tcrow label{flex:1;display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;cursor:pointer}
+.tcrow input{width:20px;height:20px;accent-color:var(--navy)}
+.tcrow.off label{color:var(--ink-faint);font-weight:500}
+.tcrow .mv{flex:none;border:1px solid var(--rule-strong);background:var(--surface);border-radius:6px;width:36px;height:34px;font-size:13px;color:var(--ink-soft)}
+.tcrow .mv:disabled{opacity:.3}
 [data-subpane]>.section-label:first-child{margin-top:14px}
 details.adv{margin-top:18px;border-top:1px solid var(--rule);padding-top:6px}
 details.adv summary{cursor:pointer;font-size:12.5px;color:var(--ink-faint);padding:8px 0;list-style:none}
@@ -492,6 +498,8 @@ details.adv[open] summary::before{content:"▾ "}
     <div class="section-label" id="smsDayLabel">이날 연락할 학생</div>
     <div id="smsDay"></div>
 
+    <!-- 전체 공지: 지금은 숨김 (SMS_ALL_ON=true 로 다시 켬) -->
+    <div id="smsAllWrap" hidden>
     <div class="section-label">전체 공지 (갤럭시)</div>
     <div id="smsAllBox">
       <label class="fld" style="margin-top:0"><span>보호자 모두에게 보낼 내용</span>
@@ -502,6 +510,7 @@ details.adv[open] summary::before{content:"▾ "}
       <p class="hint">문자 앱이 보호자 전원을 받는 사람으로 채워 열립니다. 폰 설정에 따라 <b>단체 대화방</b>이 되면 보호자끼리 번호가 보일 수 있으니, 보내기 전에 받는 사람 화면을 꼭 확인하세요.</p>
     </div>
     <div class="empty" id="smsAllNo" hidden></div>
+    </div>
 
     <p class="hint" style="margin-top:14px">문자 방식(아침 미등교 / 출결 기록)과 문구는 <button class="linkbtn" id="smsGoTpl" type="button">설정 → 문자</button>에서 바꿀 수 있습니다.</p>
 
@@ -549,7 +558,8 @@ details.adv[open] summary::before{content:"▾ "}
       <button type="button" data-sub="cls">우리 반</button>
       <button type="button" data-sub="roster">명단</button>
       <button type="button" data-sub="sms">문자</button>
-      <button type="button" data-sub="data">동기화·백업</button>
+      <button type="button" data-sub="tabs">메뉴</button>
+      <button type="button" data-sub="data">백업</button>
     </div>
     <div data-subpane="cls">
     <div class="section-label">우리 반</div>
@@ -617,6 +627,12 @@ details.adv[open] summary::before{content:"▾ "}
       <button class="btn primary" id="tplSave" type="button">문구 저장</button>
     </div>
 
+    </div>
+    <div data-subpane="tabs" hidden>
+    <div class="section-label">위쪽 메뉴 고르기 · 순서</div>
+    <p class="hint" style="margin-top:0">쓰는 메뉴만 체크하고, ▲▼로 순서를 바꾸세요. 바로 적용됩니다. <b>설정</b>은 항상 맨 끝에 있습니다.</p>
+    <div class="rows" id="tabCfg"></div>
+    <div class="actions" style="margin-top:10px"><button class="btn sm" id="tabCfgReset" type="button">처음대로</button></div>
     </div>
     <div data-subpane="data" hidden>
     <div class="section-label">구글 드라이브 동기화 (폰·PC 같이 쓰기)</div>
@@ -1257,7 +1273,52 @@ $("btnDel").addEventListener("click",function(){
 });
 
 /* ---------- 탭 · 날짜 ---------- */
+/* 위쪽 메뉴: 쓸 메뉴와 순서 (cfg.tabs = 보이는 메뉴를 순서대로, 설정은 항상 끝) */
+var TAB_ALL=["home","day","doc","sms","tt","month"];
+var TAB_NAME={home:"홈",day:"출결",doc:"서류",sms:"문자",tt:"시간표",month:"월말·나이스"};
+function tabOrder(){ // [{k,on}] 전체 순서
+  var v=Array.isArray(state.cfg.tabs)?state.cfg.tabs.filter(function(k){return TAB_ALL.indexOf(k)>=0}):null;
+  if(!v||!v.length)return TAB_ALL.map(function(k){return {k:k,on:true}});
+  var off=Array.isArray(state.cfg.tabsOff)?state.cfg.tabsOff:[];
+  var seq=v.concat(off.filter(function(k){return TAB_ALL.indexOf(k)>=0&&v.indexOf(k)<0}));
+  TAB_ALL.forEach(function(k){if(seq.indexOf(k)<0)seq.push(k)});
+  return seq.map(function(k){return {k:k,on:v.indexOf(k)>=0}});
+}
+function tabOn(k){return k==="set"||tabOrder().some(function(x){return x.k===k&&x.on})}
+function applyTabs(){
+  var bar=document.querySelector(".tabs");
+  tabOrder().forEach(function(x){var b=bar.querySelector('[data-tab="'+x.k+'"]');b.hidden=!x.on;bar.appendChild(b)});
+  bar.appendChild(bar.querySelector('[data-tab="set"]'));
+}
+function saveTabs(list){
+  state.cfg.tabs=list.filter(function(x){return x.on}).map(function(x){return x.k});
+  state.cfg.tabsOff=list.filter(function(x){return !x.on}).map(function(x){return x.k});
+  save();applyTabs();renderTabCfg();
+}
+function renderTabCfg(){
+  var list=tabOrder(),box=$("tabCfg");box.innerHTML="";
+  list.forEach(function(x,i){
+    var r=document.createElement("div");r.className="tcrow"+(x.on?"":" off");
+    r.innerHTML='<label><input type="checkbox"'+(x.on?" checked":"")+'>'+TAB_NAME[x.k]+'</label>'+
+      '<button type="button" class="mv" aria-label="'+TAB_NAME[x.k]+' 위로">▲</button><button type="button" class="mv" aria-label="'+TAB_NAME[x.k]+' 아래로">▼</button>';
+    var cb=r.querySelector("input"),up=r.querySelectorAll(".mv")[0],dn=r.querySelectorAll(".mv")[1];
+    up.disabled=i===0;dn.disabled=i===list.length-1;
+    cb.addEventListener("change",function(){
+      x.on=cb.checked;
+      if(!list.some(function(y){return y.on})){x.on=true;cb.checked=true;toast("메뉴를 하나는 남겨 주세요");return}
+      saveTabs(list);
+    });
+    up.addEventListener("click",function(){list.splice(i,1);list.splice(i-1,0,x);saveTabs(list)});
+    dn.addEventListener("click",function(){list.splice(i,1);list.splice(i+1,0,x);saveTabs(list)});
+    box.appendChild(r);
+  });
+  var bar=document.querySelector(".tabs");if(bar)bar.scrollLeft=0;
+}
+$("tabCfgReset").addEventListener("click",function(){delete state.cfg.tabs;delete state.cfg.tabsOff;save();applyTabs();renderTabCfg();toast("메뉴를 처음대로 되돌렸습니다")});
 function switchTab(t){
+  applyTabs();
+  // 홈을 꺼 둔 경우: 처음 열 때는 첫 번째 메뉴로
+  if(t==="home"&&!tabOn("home")&&state.roster.length){var f=tabOrder().filter(function(x){return x.on})[0];if(f)t=f.k}
   tab=t;
   Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){
     b.setAttribute("aria-selected", b.getAttribute("data-tab")===t?"true":"false");
@@ -1318,6 +1379,7 @@ function renderSettings(){
   renderRoster();
   renderSyncUI();
   renderTplSettings();
+  renderTabCfg();
 }
 $("btnCfgSave").addEventListener("click",function(){
   var c=state.cfg;
@@ -1724,10 +1786,10 @@ var NEWS=[
   {d:"2026-12-05",items:[
     "<b>문자</b> 탭이 생겼어요 (쓰고 싶은 분만). 보호자 번호를 넣어 두면 결석·지각한 학생 옆 <b>[문자]</b>를 누를 때 문자 앱이 번호와 안내 문구가 채워진 채 열려요.",
     "안드로이드 폰에서는 <b>연락처 앱에서 골라</b> 보호자 번호를 넣을 수 있어요. 여러 명을 한꺼번에 골라도 학생 이름으로 알아서 맞춰 넣어요.",
-    "보호자 모두에게 보내는 <b>전체 공지</b>도 있어요. 전체 공지는 <b>갤럭시(안드로이드)</b> 폰에서만 보낼 수 있어요.",
     "문자 탭은 <b>아침 미등교 연락</b> 방식이 기본이에요. 반 전체가 나오고, 아직 안 온 학생을 눌러 골라 한 명씩 문자를 보내요. 갤럭시에서는 고른 학생 보호자에게 <b>한 번에</b> 보낼 수도 있어요. 출결 입력한 학생만 보이게 하려면 <b>설정 → 문자</b>에서 바꾸세요.",
     "<b>설정 → 문자</b>에서 예시를 고르거나 직접 써서 문자 문구를 바꿀 수 있어요.",
-    "<b>설정</b> 화면을 우리 반 · 명단 · 문자 · 동기화·백업 탭으로 나눴어요."
+    "<b>설정</b> 화면을 우리 반 · 명단 · 문자 · 메뉴 · 백업 탭으로 나눴어요.",
+    "<b>설정 → 메뉴</b>에서 위쪽 메뉴 중 쓰는 것만 고르고 순서도 바꿀 수 있어요."
   ]},
   {d:"2026-12-04",items:[
     "처음 쓰는 분을 위한 <b>시작 화면</b>이 생겼어요. 다른 기기에서 쓰던 기록도 구글 연결 한 번으로 불러옵니다.",
@@ -1948,6 +2010,7 @@ function renderSmsLists(){
   }
   // 전체 공지: 안드로이드(갤럭시)에서만. 아이폰·PC는 여러 명에게 여는 걸 막는다
   var all=allTels();
+  $("smsAllWrap").hidden=!SMS_ALL_ON;
   $("smsAllBox").hidden=!IS_ANDROID;
   $("smsAllNo").hidden=IS_ANDROID;
   $("smsAllNo").textContent=IS_IOS?"아이폰에서는 전체 문자를 보낼 수 없습니다. 학생별 [문자]로 보내 주세요."
@@ -1955,6 +2018,7 @@ function renderSmsLists(){
   $("smsOpenAll").textContent=all.length?"문자 앱으로 열기 (보호자 번호 "+all.length+"개)":"문자 앱으로 열기";
   $("smsContactsLabel").textContent="학생별 보호자 휴대폰 번호 · "+cnt+"/"+state.roster.length+"명";
 }
+var SMS_ALL_ON=false; // 전체 공지 기능 (사용자 요청으로 숨김, 나중에 살릴 수 있음)
 function allTels(){
   var out=[];state.roster.forEach(function(s){telsOf(s.name).forEach(function(t){if(out.indexOf(t)<0)out.push(t)})});
   return out;
