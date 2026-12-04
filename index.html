@@ -212,7 +212,8 @@ h1{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
 #paneSms .rowmain{overflow:hidden;padding-right:6px}
 .crow{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 13px;background:var(--surface)}
 .crow .n{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink-faint);width:22px;flex:none;text-align:right}
-.crow .nm{font-size:14.5px;font-weight:600;width:60px;flex:none;word-break:keep-all}
+.crow .nm{font-size:14.5px;font-weight:600;width:64px;flex:none;word-break:keep-all;line-height:1.25}
+.crow .nm small{display:block;font-size:11px;font-weight:500;color:var(--navy)}
 .crow input{flex:1;min-width:0;padding:8px 9px;font-size:14px}
 .crow .pick{flex:none;border:1px solid var(--rule-strong);background:var(--surface);border-radius:6px;padding:7px 9px;font-size:15px;line-height:1}
 .linkbtn{background:none;border:none;padding:0;color:var(--navy);text-decoration:underline;font-size:inherit}
@@ -474,14 +475,16 @@ details.adv[open] summary::before{content:"▾ "}
     <div class="section-label">서류 요청</div>
     <div id="smsDoc"></div>
 
-    <div class="section-label">전체 공지</div>
-    <label class="fld" style="margin-top:0"><span>보호자 모두에게 보낼 내용</span>
-      <textarea id="smsAllText" placeholder="예) 내일은 단축수업으로 12시 30분에 하교합니다."></textarea></label>
-    <div class="actions" style="margin-top:10px">
-      <button class="btn" id="smsCopyTels" type="button">번호 전체 복사</button>
-      <button class="btn primary" id="smsOpenAll" type="button">문자 앱으로 열기</button>
+    <div class="section-label">전체 공지 (갤럭시)</div>
+    <div id="smsAllBox">
+      <label class="fld" style="margin-top:0"><span>보호자 모두에게 보낼 내용</span>
+        <textarea id="smsAllText" placeholder="예) 내일은 단축수업으로 12시 30분에 하교합니다."></textarea></label>
+      <div class="actions" style="margin-top:10px">
+        <button class="btn primary" id="smsOpenAll" type="button">문자 앱으로 열기</button>
+      </div>
+      <p class="hint">문자 앱이 보호자 전원을 받는 사람으로 채워 열립니다. 폰 설정에 따라 <b>단체 대화방</b>이 되면 보호자끼리 번호가 보일 수 있으니, 보내기 전에 받는 사람 화면을 꼭 확인하세요.</p>
     </div>
-    <p class="hint">여러 명에게 한 번에 열면 폰 설정에 따라 <b>단체 대화방</b>으로 갈 수 있습니다. 한 명씩 따로 보내려면 <b>번호 전체 복사</b> 후 쓰시는 일괄 문자 앱에 붙여넣으세요.</p>
+    <div class="empty" id="smsAllNo" hidden></div>
 
     <details class="adv">
       <summary>문자 문구 바꾸기</summary>
@@ -494,7 +497,7 @@ details.adv[open] summary::before{content:"▾ "}
       </div>
     </details>
 
-    <div class="section-label" id="smsContactsLabel">보호자 연락처</div>
+    <div class="section-label" id="smsContactsLabel">학생별 보호자 휴대폰 번호</div>
     <div class="actions" style="margin-top:0" id="cpBulkBox">
       <button class="btn" id="cpBulk" type="button">📇 연락처 앱에서 한꺼번에 가져오기</button>
     </div>
@@ -1679,7 +1682,7 @@ var NEWS=[
   {d:"2026-12-05",items:[
     "<b>문자</b> 탭이 생겼어요 (쓰고 싶은 분만). 보호자 번호를 넣어 두면 결석·지각한 학생 옆 <b>[문자]</b>를 누를 때 문자 앱이 번호와 안내 문구가 채워진 채 열려요.",
     "안드로이드 폰에서는 <b>연락처 앱에서 골라</b> 보호자 번호를 넣을 수 있어요. 여러 명을 한꺼번에 골라도 학생 이름으로 알아서 맞춰 넣어요.",
-    "서류 안 낸 학생에게 보내는 <b>서류 요청 문자</b>, 보호자 모두에게 보내는 <b>전체 공지</b>도 있어요. 쓰시던 일괄 문자 앱에 붙여넣을 수 있게 <b>번호 전체 복사</b>도 넣었어요."
+    "서류 안 낸 학생에게 보내는 <b>서류 요청 문자</b>, 보호자 모두에게 보내는 <b>전체 공지</b>도 있어요. 전체 공지는 <b>갤럭시(안드로이드)</b> 폰에서만 보낼 수 있어요."
   ]},
   {d:"2026-12-04",items:[
     "처음 쓰는 분을 위한 <b>시작 화면</b>이 생겼어요. 다른 기기에서 쓰던 기록도 구글 연결 한 번으로 불러옵니다.",
@@ -1725,7 +1728,8 @@ function setTels(name,arr){
   if(arr.length)state.contacts[name]={tel:arr.join(", ")};else delete state.contacts[name];
 }
 function contactCount(){return state.roster.filter(function(s){return telsOf(s.name).length}).length}
-var IS_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
+var IS_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+var IS_ANDROID=/Android/i.test(navigator.userAgent);
 function smsHref(tels,body){return "sms:"+tels.join(",")+(IS_IOS?"&":"?")+"body="+encodeURIComponent(body)}
 function fillTpl(t,v){
   var s=String(t).replace(/\{(학교|반|이름|날짜|출결|종류|사유|서류)\}/g,function(m,k){return v[k]==null?"":v[k]});
@@ -1814,10 +1818,14 @@ function renderSmsLists(){
     });
     db.appendChild(rs);
   }
-  // 전체 공지
+  // 전체 공지: 안드로이드(갤럭시)에서만. 아이폰·PC는 여러 명에게 여는 걸 막는다
   var all=allTels();
-  $("smsOpenAll").textContent=all.length?"문자 앱으로 열기 ("+all.length+"개 번호)":"문자 앱으로 열기";
-  $("smsContactsLabel").textContent="보호자 연락처 "+cnt+"/"+state.roster.length+"명";
+  $("smsAllBox").hidden=!IS_ANDROID;
+  $("smsAllNo").hidden=IS_ANDROID;
+  $("smsAllNo").textContent=IS_IOS?"아이폰에서는 전체 문자를 보낼 수 없습니다. 학생별 [문자]로 보내 주세요."
+                                  :"전체 공지는 갤럭시(안드로이드) 폰에서 이 화면을 열면 보낼 수 있습니다.";
+  $("smsOpenAll").textContent=all.length?"문자 앱으로 열기 (보호자 번호 "+all.length+"개)":"문자 앱으로 열기";
+  $("smsContactsLabel").textContent="학생별 보호자 휴대폰 번호 · "+cnt+"/"+state.roster.length+"명";
 }
 function allTels(){
   var out=[];state.roster.forEach(function(s){telsOf(s.name).forEach(function(t){if(out.indexOf(t)<0)out.push(t)})});
@@ -1827,17 +1835,17 @@ function allTels(){
 var CP_OK=("contacts" in navigator)&&("ContactsManager" in window);
 function renderContacts(){
   var cnt=contactCount();
-  $("smsContactsLabel").textContent="보호자 연락처 "+cnt+"/"+state.roster.length+"명";
+  $("smsContactsLabel").textContent="학생별 보호자 휴대폰 번호 · "+cnt+"/"+state.roster.length+"명";
   $("cpBulkBox").hidden=!CP_OK;
   $("cpHint").innerHTML=CP_OK
-    ? "연락처 앱에서 여러 명을 고르면, 저장된 이름에 <b>학생 이름이 들어 있는 연락처</b>(예: 홍길동 어머니)를 찾아 자동으로 넣습니다. 번호 칸에 직접 적어도 됩니다."
-    : "번호 칸에 직접 적으세요. 여러 번호는 쉼표로 구분합니다. <b>안드로이드 폰의 크롬</b>(또는 홈 화면에 추가한 앱)에서는 연락처 앱에서 바로 고를 수 있습니다.";
+    ? "학생 본인 번호가 아니라 <b>보호자(부모님) 번호</b>를 넣는 곳입니다. 연락처 앱에서 여러 명을 고르면, 이름에 <b>학생 이름이 들어 있는 연락처</b>(예: 홍길동 어머니)를 찾아 자동으로 넣습니다."
+    : "학생 본인 번호가 아니라 <b>보호자(부모님) 번호</b>를 넣는 곳입니다. 어머니·아버지 둘 다면 쉼표로 구분합니다. <b>안드로이드 폰의 크롬</b>(또는 홈 화면에 추가한 앱)에서는 연락처 앱에서 바로 고를 수 있습니다.";
   var box=$("smsContacts");box.innerHTML="";
   if(!state.roster.length){box.innerHTML='<div class="crow" style="color:var(--ink-faint)">설정에서 학생 명단을 먼저 넣어주세요.</div>';return}
   state.roster.forEach(function(s){
     var r=document.createElement("div");r.className="crow";
-    r.innerHTML='<span class="n">'+esc(s.no)+'</span><span class="nm">'+esc(s.name)+'</span>';
-    var inp=document.createElement("input");inp.type="tel";inp.inputMode="tel";inp.placeholder="010-0000-0000";
+    r.innerHTML='<span class="n">'+esc(s.no)+'</span><span class="nm">'+esc(s.name)+'<small>보호자 번호</small></span>';
+    var inp=document.createElement("input");inp.type="tel";inp.inputMode="tel";inp.placeholder="보호자 010-0000-0000";
     inp.value=telsOf(s.name).join(", ");inp.setAttribute("data-name",s.name);
     inp.setAttribute("aria-label",s.name+" 보호자 번호");
     inp.addEventListener("change",function(){
@@ -1903,11 +1911,8 @@ $("smsPrev").addEventListener("click",function(){$("smsDate").value=addDays($("s
 $("smsNext").addEventListener("click",function(){$("smsDate").value=addDays($("smsDate").value,1);renderSms()});
 $("smsToday").addEventListener("click",function(){$("smsDate").value=iso(new Date());renderSms()});
 $("smsDate").addEventListener("change",renderSms);
-$("smsCopyTels").addEventListener("click",function(){
-  var t=allTels();if(!t.length){toast("저장된 보호자 번호가 없습니다");return}
-  copyText(t.join("\n"),t.length+"개 번호를 복사했습니다");
-});
 $("smsOpenAll").addEventListener("click",function(){
+  if(!IS_ANDROID){toast("전체 공지는 갤럭시(안드로이드) 폰에서만 보낼 수 있습니다");return}
   var t=allTels(),body=$("smsAllText").value.trim();
   if(!t.length){toast("저장된 보호자 번호가 없습니다");return}
   if(!body){toast("보낼 내용을 먼저 적어 주세요");$("smsAllText").focus();return}
