@@ -317,6 +317,10 @@ tbody tr:last-child td{border-bottom:none}
 .mrow .ck{flex:none;width:20px;height:20px;border:1.5px solid var(--rule-strong);border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-right:6px;color:#fff}
 .mrow.on{background:#eef3f8}
 .mrow.on .ck{background:var(--navy);border-color:var(--navy)}
+.bulk{margin-top:12px;border:1px solid var(--rule-strong);border-radius:8px;padding:12px;background:var(--surface)}
+.bulk .cap{font-size:11.5px;color:var(--ink-faint);margin-bottom:4px}
+.bulk .prev{font-size:14px;white-space:pre-wrap;line-height:1.55;background:var(--paper);border-radius:6px;padding:8px 10px}
+.bulk .btn{width:100%}
 .chip.sent{background:var(--ok-t);color:var(--ok)}
 .setsub button{font-size:13px;padding:9px 2px}
 [data-subpane]>.section-label:first-child{margin-top:14px}
@@ -1721,7 +1725,7 @@ var NEWS=[
     "<b>문자</b> 탭이 생겼어요 (쓰고 싶은 분만). 보호자 번호를 넣어 두면 결석·지각한 학생 옆 <b>[문자]</b>를 누를 때 문자 앱이 번호와 안내 문구가 채워진 채 열려요.",
     "안드로이드 폰에서는 <b>연락처 앱에서 골라</b> 보호자 번호를 넣을 수 있어요. 여러 명을 한꺼번에 골라도 학생 이름으로 알아서 맞춰 넣어요.",
     "보호자 모두에게 보내는 <b>전체 공지</b>도 있어요. 전체 공지는 <b>갤럭시(안드로이드)</b> 폰에서만 보낼 수 있어요.",
-    "문자 탭은 <b>아침 미등교 연락</b> 방식이 기본이에요. 반 전체가 나오고, 아직 안 온 학생을 눌러 골라 한 명씩 문자를 보내요. 출결 입력한 학생만 보이게 하려면 <b>설정 → 문자</b>에서 바꾸세요.",
+    "문자 탭은 <b>아침 미등교 연락</b> 방식이 기본이에요. 반 전체가 나오고, 아직 안 온 학생을 눌러 골라 한 명씩 문자를 보내요. 갤럭시에서는 고른 학생 보호자에게 <b>한 번에</b> 보낼 수도 있어요. 출결 입력한 학생만 보이게 하려면 <b>설정 → 문자</b>에서 바꾸세요.",
     "<b>설정 → 문자</b>에서 예시를 고르거나 직접 써서 문자 문구를 바꿀 수 있어요.",
     "<b>설정</b> 화면을 우리 반 · 명단 · 문자 · 동기화·백업 탭으로 나눴어요."
   ]},
@@ -1857,6 +1861,38 @@ function renderMorning(d,box){
     rows.appendChild(r);
   });
   box.appendChild(rows);
+  // 고른 학생 한 번에 보내기 (갤럭시만)
+  var picked=state.roster.filter(function(s){return pick[s.name]});
+  if(!picked.length)return;
+  var wb=document.createElement("div");wb.className="bulk";
+  if(!IS_ANDROID){
+    wb.innerHTML='<p class="hint" style="margin:0">고른 학생에게 <b>한 번에 보내기</b>는 갤럭시(안드로이드) 폰에서만 됩니다. 여기서는 학생별 [문자]로 보내 주세요.</p>';
+    box.appendChild(wb);return;
+  }
+  var withTel=picked.filter(function(s){return telsOf(s.name).length}),noTel=picked.length-withTel.length;
+  var tels=[];withTel.forEach(function(s){telsOf(s.name).forEach(function(t){if(tels.indexOf(t)<0)tels.push(t)})});
+  var body=morningBulkMsg(d);
+  wb.innerHTML='<div class="cap">한 번에 보낼 문구 (이름 대신 "자녀"로 들어갑니다)</div><div class="prev"></div>'+
+    '<div class="actions" style="margin-top:8px"><button class="btn primary" type="button"></button></div>'+
+    '<p class="hint">'+(noTel?'<b>번호 없는 '+noTel+'명은 빠집니다.</b> ':'')+'문자 앱이 고른 보호자 전원을 받는 사람으로 채워 열립니다. 폰 설정에 따라 <b>단체 대화방</b>이 되면 보호자끼리 번호가 보일 수 있으니, 보내기 전에 받는 사람 화면을 꼭 확인하세요.</p>';
+  wb.querySelector(".prev").textContent=body;
+  var btn=wb.querySelector("button");
+  btn.textContent=withTel.length?"고른 "+withTel.length+"명 보호자에게 한 번에 보내기":"고른 학생 중 번호가 있는 학생이 없습니다";
+  btn.disabled=!withTel.length;
+  btn.addEventListener("click",function(){
+    if(!withTel.length)return;
+    withTel.forEach(function(s){sentAdd(d,s.name)});
+    location.href=smsHref(tels,body);
+    setTimeout(renderSmsLists,300);
+  });
+  box.appendChild(wb);
+}
+/* 여러 명에게 같은 문구: 이름 자리를 "자녀"로 */
+function morningBulkMsg(d){
+  var t=String(state.cfg.smsTplMorning||TPL_MORNING)
+    .replace(/\{이름\}\s*학생이/g,"자녀가").replace(/\{이름\}\s*학생/g,"자녀").replace(/\{이름\}/g,"자녀");
+  var v=baseVars();v.날짜=(d===iso(new Date())?"오늘("+korDate(d)+")":korDate(d));
+  return fillTpl(t,v);
 }
 function copyText(t,msg){
   function fallback(){
@@ -2012,7 +2048,7 @@ $("smsOpenAll").addEventListener("click",function(){
 });
 /* 설정 → 문자: 방식 + 기본 문구 */
 var MODE_HINT={
-  morning:"<b>아침 미등교 연락</b>: 문자 탭에 반 전체가 나오고, 아직 안 온 학생을 눌러 고른 뒤 한 명씩 <b>[문자]</b>를 보냅니다. 출결을 입력하기 전, 아침 조회 시간에 쓰기 좋습니다.",
+  morning:"<b>아침 미등교 연락</b>: 문자 탭에 반 전체가 나오고, 아직 안 온 학생을 눌러 고른 뒤 한 명씩 <b>[문자]</b>를 보냅니다. 갤럭시에서는 고른 학생 보호자에게 <b>한 번에</b> 보낼 수도 있습니다(이름 대신 \"자녀\"). 출결을 입력하기 전, 아침 조회 시간에 쓰기 좋습니다.",
   record:"<b>출결 기록 보고 연락</b>: 출결 탭에 결석·지각·조퇴·결과를 입력한 학생만 문자 탭에 나오고, 출결 내용이 문구에 들어갑니다."
 };
 function curTpl(){return TPL_MODES[smsMode()]}
