@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>개인정보처리방침 · 교사 도우미</title>
+<link rel="icon" href="icon.svg">
+<style>
+body{margin:0;background:#f4f3ef;color:#1d2a33;font:16px/1.7 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px 20px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 6px}
+.muted{color:#5d6b75;font-size:14px}a{color:#1e4c6e}
+ul{padding-left:20px}li{margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>개인정보처리방침</h1>
+<p class="muted">교사 도우미 · 시행일 2026년 12월 4일</p>
+
+<p>교사 도우미(이하 "앱")는 선생님이 출결·시간표를 기록하는 웹앱입니다. 앱은 <b>서버를 두지 않으며</b>, 운영자는 선생님이 입력한 정보를 받거나 저장하거나 볼 수 없습니다.</p>
+
+<h2>1. 어떤 정보를 어디에 저장하나요</h2>
+<ul>
+<li><b>선생님 기기</b>: 입력한 학교·학급 정보, 학생 명단(번호·이름), 출결 기록, 시간표는 사용 중인 브라우저 안(localStorage)에 저장됩니다.</li>
+<li><b>선생님 구글 드라이브</b>(연결한 경우에만): 같은 내용이 선생님 드라이브의 <code>교사도우미/teacher-helper-data.json</code> 파일에 저장됩니다. 이 파일은 선생님 계정에만 있고, 운영자는 접근할 수 없습니다.</li>
+<li><b>크롬 확장 프로그램</b>(설치한 경우에만): 나이스에 입력할 출결 내용이 선생님 브라우저의 확장 저장소에 잠시 보관되며 24시간 뒤 자동 삭제됩니다.</li>
+</ul>
+
+<h2>2. 구글 계정 권한</h2>
+<ul>
+<li>앱은 구글 드라이브 권한 중 <code>drive.file</code> 하나만 요청합니다. 이 권한으로는 <b>앱이 만든 파일만</b> 읽고 쓸 수 있으며, 선생님의 다른 드라이브 파일은 볼 수 없습니다.</li>
+<li>다시 연결할 때 계정 선택을 건너뛰기 위해, 연결된 구글 계정의 이메일 주소를 선생님 브라우저에만 기억합니다.</li>
+<li>구글 로그인 열쇠(토큰)는 1시간짜리이며 선생님 브라우저에만 보관됩니다.</li>
+<li>구글에서 받은 정보는 위 목적(선생님 드라이브에 기록 저장·불러오기) 외에 쓰지 않고, 누구에게도 넘기거나 팔지 않으며, 광고에 쓰지 않습니다. 앱의 구글 사용자 데이터 사용은 <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API 서비스 사용자 데이터 정책</a>(제한적 사용 요건 포함)을 따릅니다.</li>
+</ul>
+
+<h2>3. 제3자 제공·분석 도구</h2>
+<p>앱은 정보를 제3자에게 제공하지 않습니다. 방문 분석·광고 도구를 쓰지 않습니다. 앱 화면은 GitHub Pages에서 내려받고, 구글 로그인·드라이브 기능은 구글 서버와 직접 통신합니다.</p>
+
+<h2>4. 지우는 방법</h2>
+<ul>
+<li>이 기기 기록: 앱 <b>설정 → 전부 지우고 처음부터</b>, 또는 브라우저의 사이트 데이터 삭제.</li>
+<li>드라이브 기록: 구글 드라이브에서 <code>교사도우미</code> 폴더 삭제.</li>
+<li>권한 해제: 앱 <b>설정 → 연결 끊기</b>, 또는 <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">구글 계정 → 서드 파티 연결</a>에서 "교사 도우미" 삭제.</li>
+</ul>
+
+<h2>5. 학생 정보에 대해</h2>
+<p>학생 정보는 선생님 기기와 선생님 드라이브에만 있으므로, 그 보관·관리 책임은 선생님과 소속 학교의 개인정보 지침을 따릅니다. 학교 지침에서 개인 드라이브 보관을 허용하는지 확인한 뒤 사용해 주세요.</p>
+
+<h2>6. 문의·변경</h2>
+<p>문의는 <a href="https://github.com/songchiun598-droid/teacher-helper/issues" target="_blank" rel="noopener">여기</a>에 남겨 주세요. 이 방침이 바뀌면 이 페이지에 시행일과 함께 알립니다.</p>
+
+<p class="muted"><a href="./">← 교사 도우미로 돌아가기</a> · <a href="terms.html">이용약관</a></p>
+</main>
+</body>
+</html>
