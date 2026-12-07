@@ -2466,7 +2466,7 @@ $("btnSendExt").addEventListener("click",function(){
 });
 window.addEventListener("message",function(ev){
   if(ev.source!==window||!ev.data||ev.data.source!=="teacher-helper-ext")return;
-  if(ev.data.type==="HELLO"){extReady=true;$("btnSendExt").hidden=false;$("extHint").innerHTML="✅ 확장 프로그램이 연결돼 있습니다. 보낸 뒤 나이스 <b>일일출결관리(담임)</b> 화면을 열면 오른쪽 아래에 입력 창이 뜹니다. [저장]과 [출결마감]은 선생님이 직접 누릅니다."}
+  if(ev.data.type==="HELLO"){extReady=true;$("btnSendExt").hidden=false;$("extHint").innerHTML="✅ 확장 프로그램이 연결돼 있습니다. 보낸 뒤 나이스 <b>일일출결관리(담임)</b> 화면을 열면 오른쪽 아래에 입력 창이 뜹니다. 날짜마다 [조회]·입력·[저장]까지 하고, [출결마감]은 선생님이 확인 뒤 직접 누릅니다."}
   if(ev.data.type==="ACK")toast(ev.data.count+"일치 출결을 확장 프로그램에 보냈습니다. 나이스 탭으로 가세요");
 });
 window.postMessage({source:"teacher-helper",type:"PING"},location.origin);
