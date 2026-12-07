@@ -1837,11 +1837,69 @@ $("btnXlsx").addEventListener("click",async function(){
 
 /* ---------- 홈 ---------- */
 var DAYS=["월","화","수","목","금"];
-var CHEERS=["오늘도 수고 많으십니다.","출결은 짧게, 아이들과의 시간은 길게.","천천히 해도 괜찮습니다.","오늘 하루도 무사히 지나가길."];
+/* 홈 인사: 기념일 > 오늘 쉬는 날 > 내일 쉬는 날 > 요일별. 같은 날엔 같은 문구, 날마다 돌아간다 */
+var GREET_DOW={
+  0:["주말이에요. 오늘은 출결 생각 말고 푹 쉬세요.","쉬는 날까지 들어오셨네요! 오늘은 쉬어요.","주말엔 선생님도 학생처럼 놀기."],
+  1:["한 주의 시작, 커피 한 잔부터 천천히.","월요일은 원래 길어요. 오늘은 무리하지 마세요.","이번 주도 선생님 편입니다.","월요병엔 출결 빨리 끝내기가 약입니다.","새로운 한 주, 아이들도 선생님도 무사히."],
+  2:["화요일, 이제 몸이 좀 풀릴 때예요.","오늘은 어제보다 조금 수월하길.","점심 메뉴가 맛있는 날이길 바라요.","화요일은 조용히 일 잘 되는 날."],
+  3:["벌써 한 주의 반이 지났어요.","수요일, 반환점 통과!","오늘만 넘기면 주말이 보입니다.","중간 점검: 물 한 잔 마시기."],
+  4:["목요일, 주말이 코앞이에요.","하루만 더 버티면 금요일!","목요일엔 조금 느슨해져도 괜찮아요.","이번 주도 거의 다 왔습니다."],
+  5:["불금입니다! 오늘만 버티면 주말. 🎉","금요일, 퇴근 시간만 기다려도 괜찮은 날.","한 주 동안 정말 고생 많으셨어요.","주말 계획은 세우셨나요?","오늘 출결만 끝내면 마음도 퇴근!"],
+  6:["주말이에요. 오늘은 출결 생각 말고 푹 쉬세요.","토요일! 늦잠은 주무셨나요?","주말엔 선생님도 학생처럼 놀기."]
+};
+var GREET_TITLE={5:"불금이에요, 선생님!",6:"즐거운 주말 보내세요, 선생님",0:"즐거운 주말 보내세요, 선생님"};
+/* 공휴일(학교 쉬는 날). 음력 명절은 해마다 날짜가 달라 표로 둔다(2026~2028). 대체공휴일은 빠져 있음 */
+var HOLI_FIX={"01-01":"새해 첫날","03-01":"삼일절","05-05":"어린이날","06-06":"현충일","08-15":"광복절","10-03":"개천절","10-09":"한글날","12-25":"크리스마스"};
+var HOLI_LUNAR={
+  "2026-02-16":"설 연휴","2026-02-17":"설날","2026-02-18":"설 연휴","2026-05-24":"부처님 오신 날","2026-06-03":"지방선거일",
+  "2026-09-24":"추석 연휴","2026-09-25":"추석","2026-09-26":"추석 연휴",
+  "2027-02-06":"설 연휴","2027-02-07":"설날","2027-02-08":"설 연휴","2027-05-13":"부처님 오신 날",
+  "2027-09-14":"추석 연휴","2027-09-15":"추석","2027-09-16":"추석 연휴",
+  "2028-01-26":"설 연휴","2028-01-27":"설날","2028-01-28":"설 연휴","2028-05-02":"부처님 오신 날",
+  "2028-10-02":"추석 연휴","2028-10-03":"추석","2028-10-04":"추석 연휴"
+};
+function holidayName(isoD){return HOLI_LUNAR[isoD]||HOLI_FIX[isoD.slice(5)]||""}
+/* 그날만의 인사 (t:제목, s:한 줄). 공휴일은 그날 이름으로 */
+var GREET_DAY={
+  "01-01":{t:"새해 복 많이 받으세요, 선생님! 🎍",s:"올해도 아이들과 즐거운 일 가득하길."},
+  "02-14":{s:"초콜릿 하나 드시고 시작하세요. 🍫"},
+  "03-01":{t:"오늘은 삼일절입니다",s:"그날의 외침을 기억하며, 푹 쉬세요."},
+  "03-02":{t:"새 학기 첫날이에요! 🌱",s:"새 얼굴들과 좋은 시작 되세요."},
+  "05-05":{t:"어린이날이에요 🎈",s:"오늘은 선생님도 어린이처럼 놀기!"},
+  "05-08":{s:"어버이날이에요. 부모님께 안부 전화 한 통 어떠세요?"},
+  "05-15":{t:"스승의 날 축하드려요, 선생님 💐",s:"선생님 덕분에 오늘도 교실이 따뜻합니다."},
+  "06-06":{t:"오늘은 현충일입니다",s:"나라를 위해 희생하신 분들을 기억하는 날입니다."},
+  "08-15":{t:"광복절이에요 🇰🇷",s:"빛을 되찾은 날, 태극기 다셨나요?"},
+  "10-03":{t:"개천절이에요",s:"하늘이 열린 날, 선생님 마음도 활짝 쉬어 가세요."},
+  "10-09":{t:"한글날이에요",s:"세종대왕님 덕분에 오늘 쉽니다. 감사합니다!"},
+  "10-31":{s:"할로윈이에요! 오늘 간식은 선생님이 쏘는 걸로? 🎃"},
+  "11-11":{s:"빼빼로 받으셨나요? 🍫"},
+  "12-24":{t:"내일은 크리스마스! 🎄",s:"오늘 하루만 지나면 산타가 옵니다."},
+  "12-25":{t:"메리 크리스마스, 선생님! 🎄",s:"오늘은 출결도 쉬어요. 따뜻한 하루 보내세요."},
+  "12-31":{t:"올 한 해 정말 고생 많으셨어요 ✨",s:"내일은 새해! 좋은 마무리 되세요."}
+};
+var GREET_LUNAR={"설날":{t:"새해 복 많이 받으세요, 선생님! 🧧",s:"떡국 드시고 푹 쉬세요."},"설 연휴":{t:"설 연휴예요 🧧",s:"오늘은 출결 걱정 없이 푹 쉬세요."},
+  "추석":{t:"풍성한 한가위 보내세요 🌕",s:"송편 많이 드시고 푹 쉬세요."},"추석 연휴":{t:"추석 연휴예요 🌕",s:"오늘은 출결 걱정 없이 푹 쉬세요."},
+  "부처님 오신 날":{t:"부처님 오신 날이에요 🪷",s:"마음 편한 하루 보내세요."},"지방선거일":{t:"오늘은 지방선거일이에요 🗳️",s:"투표하고 푹 쉬세요!"}};
+function greeting(now){
+  var d=iso(now),md=d.slice(5),dow=now.getDay(),seed=Math.floor((now-new Date(now.getFullYear(),0,1))/86400000);
+  var tm=new Date(now);tm.setDate(tm.getDate()+1);
+  var hol=holidayName(d),tmr=holidayName(iso(tm));
+  var day=GREET_LUNAR[HOLI_LUNAR[d]]||GREET_DAY[md];
+  var base={t:GREET_TITLE[dow]||"안녕하세요, 선생님",s:GREET_DOW[dow][seed%GREET_DOW[dow].length]};
+  if(day)return {t:day.t||base.t,s:day.s};
+  if(hol)return {t:"오늘은 "+hol+"이에요",s:"쉬는 날까지 들어오셨네요. 푹 쉬세요!"};
+  if(tmr&&dow>=1&&dow<=5){
+    var nm=tmr.replace(/ 연휴$/,"");
+    return {t:"내일은 쉬는 날이에요! 🎉",s:"내일은 "+nm+(/연휴/.test(tmr)?" 연휴":"")+". 오늘만 힘내면 됩니다."};
+  }
+  return base;
+}
 function renderHome(){
   var now=new Date(),d=iso(now),dow=now.getDay();
-  $("hello").textContent="안녕하세요, 선생님";
-  $("helloSub").textContent=(now.getMonth()+1)+"월 "+now.getDate()+"일 "+wd(d)+"요일 · "+CHEERS[now.getDate()%CHEERS.length];
+  var gr=greeting(now);
+  $("hello").textContent=gr.t;
+  $("helloSub").textContent=(now.getMonth()+1)+"월 "+now.getDate()+"일 "+wd(d)+"요일 · "+gr.s;
   renderHomeSync();
   var list=[];
   state.roster.forEach(function(s){var e=state.entries[key(d,s.no)];if(e&&e.type&&e.type!=="출석")list.push(e)});
@@ -1912,6 +1970,16 @@ $("goDay").addEventListener("click",function(){$("theDate").value=iso(new Date()
 function ttRoom(i,p){return ((state.timetable||{})["room:"+i+"-"+p]||"").trim()}
 function renderTT(){
   var t=$("ttTable"),col=new Date().getDay()-1;
+  /* 입력 중(칸에 커서가 있을 때)에 동기화로 다시 그리면 커서가 빠진다 → 표는 두고 다른 칸 값만 바꾼다 */
+  var ae=document.activeElement;
+  if(ae&&t.contains(ae)&&t.querySelectorAll("tbody tr").length===periodCount()){
+    Array.prototype.forEach.call(t.querySelectorAll("input"),function(inp){
+      if(inp===ae)return;
+      var k=inp.getAttribute("data-k");
+      inp.value=state.timetable[k]||"";
+    });
+    return;
+  }
   var h='<thead><tr><th></th>'+DAYS.map(function(d,i){return '<th'+(i===col?' class="today"':'')+'>'+d+'</th>'}).join("")+'</tr></thead><tbody>';
   for(var p=1;p<=periodCount();p++){
     h+='<tr><th>'+p+'</th>';
@@ -1924,7 +1992,7 @@ function renderTT(){
     inp.addEventListener("change",function(){
       var k=inp.getAttribute("data-k"),v=inp.value.trim();
       if(v)state.timetable[k]=v;else delete state.timetable[k];
-      save();toast("시간표 저장");
+      save();
     });
   });
 }
@@ -2040,6 +2108,9 @@ $("fbSend").addEventListener("click",function(){
 });
 /* 새 기능을 올릴 때마다 맨 위에 한 덩어리 추가 (날짜가 버전 역할) */
 var NEWS=[
+  {d:"2026-12-07 오후",items:[
+    "<b>홈 인사말</b>이 요일마다 달라져요. 금요일엔 불금 인사, 쉬는 날 전날엔 \"내일은 쉬는 날이에요!\", 크리스마스·새해·설·추석·스승의 날 같은 날엔 그날만의 인사가 나와요."
+  ]},
   {d:"2026-12-07",items:[
     "<b>테마 색</b>을 바꾸면 이제 <b>바탕색</b>도 그 색에 어울리게 함께 바뀌어요. 어두운 화면에서도 같아요. (<b>설정 → 화면</b>)",
     "<b>시간표</b> 칸에 수업 이름 아래 <b>교실</b>도 적을 수 있어요. 안 적어도 되고, 적으면 홈 시간표에도 작게 보여요."
