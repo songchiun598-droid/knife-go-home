@@ -101,12 +101,20 @@
         '<p class="hint"><b>PDF</b>: 쪽을 그림으로 다시 담아 줄입니다(글자 복사·검색은 안 됨). 스캔본·사진이 많은 PDF에 효과가 큽니다.<br>' +
         '<b>한글(hwpx)</b>: 문서 안의 큰 사진만 줄이고 글·표는 그대로 둡니다. <b>hwp</b> 파일은 한글에서 <b>다른 이름으로 저장 → HWPX</b>로 저장한 뒤 넣어 주세요.</p>',
       go: "줄여서 내려받기", run: runShrink
+    },
+    img: {
+      title: "사진으로 만들기", accept: ".hwp,.hwpx,.pdf", multi: true,
+      drop: "한글(hwp·hwpx)이나 PDF 파일을 여기에 끌어다 놓거나 눌러서 고르세요.<br>쪽마다 사진 한 장으로 만듭니다.",
+      opts: '<p class="hint">만든 사진은 <b>[복사]</b>를 누른 뒤 카톡 대화창에 <b>Ctrl+V</b>(폰은 길게 눌러 붙여넣기)로 바로 붙일 수 있어요. 폰에서는 <b>[공유]</b>로 카톡에 바로 보낼 수도 있어요. ' +
+        '한글은 글꼴·표가 원본과 조금 다를 수 있으니 보내기 전에 한 번 봐 주세요.</p>',
+      go: "사진으로 만들기", run: runImg
     }
   };
 
   function open(k) {
     var T = TOOLS[k], p = pane();
     Array.prototype.forEach.call(document.querySelectorAll("[data-tool]"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-tool") === k && cur !== k ? "true" : "false"); });
+    clearShots();
     if (cur === k) { cur = null; p.hidden = true; p.innerHTML = ""; return; }
     cur = k; files = [];
     p.hidden = false;
@@ -115,7 +123,7 @@
       '<div class="flist"></div>' + T.opts +
       '<div class="actions" style="margin-top:10px"><button class="btn primary" type="button" data-go>' + T.go + '</button>' +
       '<button class="btn" type="button" data-clear>비우기</button></div>' +
-      '<div class="prog" hidden><i></i></div><div class="toolmsg"></div>';
+      '<div class="prog" hidden><i></i></div><div class="toolmsg"></div><div class="shots"></div>';
     var drop = p.querySelector(".drop"), inp = p.querySelector("input[type=file]");
     drop.addEventListener("click", function () { inp.click(); });
     drop.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); inp.click(); } });
@@ -130,7 +138,7 @@
         console.error(e); setMsg('<b>하지 못했습니다.</b> ' + esc(e && e.message || e));
       }).then(function () { setProg(null); busy(false); });
     });
-    p.querySelector("[data-clear]").addEventListener("click", function () { files = []; renderList(); setMsg(""); });
+    p.querySelector("[data-clear]").addEventListener("click", function () { files = []; renderList(); setMsg(""); clearShots(); });
     Array.prototype.forEach.call(p.querySelectorAll("#shrinkLv button"), function (b) {
       b.addEventListener("click", function () { Array.prototype.forEach.call(p.querySelectorAll("#shrinkLv button"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); });
     });
@@ -325,6 +333,117 @@
       }).catch(function (err) { console.warn(err); res.push(esc(f.name) + ": 줄이지 못했습니다 (" + esc(err.message || err) + ")"); }).then(next);
     }
     return next().then(function () { return res.join("<br>") + "<br>내려받은 파일을 열어 내용이 그대로인지 확인해 주세요."; });
+  }
+
+  /* ---------- 사진으로 만들기 (한글·PDF → 쪽마다 PNG, 복사해서 카톡에 붙이기) ---------- */
+  var shots = [], MAX_SHOTS = 60;
+  function clearShots() {
+    shots.forEach(function (x) { URL.revokeObjectURL(x.url); }); shots = [];
+    var g = pane() && pane().querySelector(".shots"); if (g) g.innerHTML = "";
+  }
+  function canvasPng(cv) { return new Promise(function (res) { cv.toBlob(res, "image/png"); }); }
+  function canShareFiles(list) { try { return !!(navigator.canShare && navigator.canShare({ files: list })); } catch (e) { return false; } }
+  function copyImg(blob) {
+    if (!navigator.clipboard || !window.ClipboardItem) return Promise.reject(new Error("이 브라우저는 사진 복사를 못 합니다"));
+    return navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+  }
+  function addShot(blob, name) {
+    var x = { blob: blob, name: name, url: URL.createObjectURL(blob) }; shots.push(x);
+    var g = pane().querySelector(".shots");
+    var c = document.createElement("div"); c.className = "shot";
+    var file = new File([blob], name, { type: "image/png" }), share = canShareFiles([file]);
+    c.innerHTML = '<img alt="" src="' + x.url + '"><div class="nm" title="' + esc(name) + '">' + esc(name) + '</div><div class="bt">' +
+      '<button type="button" class="btn sm primary" data-cp>복사</button><button type="button" class="btn sm" data-sv>저장</button>' +
+      (share ? '<button type="button" class="btn sm" data-sh>공유</button>' : "") + '</div>';
+    c.querySelector("[data-cp]").onclick = function () {
+      var b = this;
+      copyImg(blob).then(function () {
+        Array.prototype.forEach.call(g.querySelectorAll(".shot.copied"), function (o) { o.classList.remove("copied"); });
+        c.classList.add("copied"); b.textContent = "복사됨 ✓";
+        setTimeout(function () { b.textContent = "복사"; }, 2500);
+        toast("복사했어요. 카톡 대화창에 붙여넣기(Ctrl+V) 하세요");
+      }).catch(function (e) { console.warn(e); toast("복사하지 못했어요. [저장]으로 내려받아 보내 주세요"); });
+    };
+    c.querySelector("[data-sv]").onclick = function () { save(blob, name, "image/png"); };
+    var sh = c.querySelector("[data-sh]");
+    if (sh) sh.onclick = function () { navigator.share({ files: [file] }).catch(function () {}); };
+    g.appendChild(c);
+  }
+  function shotsBar() {
+    var g = pane().querySelector(".shots"); if (!g || shots.length < 2) return;
+    var bar = document.createElement("div"); bar.className = "shotsbar";
+    var all = shots.map(function (x) { return new File([x.blob], x.name, { type: "image/png" }); });
+    bar.innerHTML = '<button type="button" class="btn sm" data-all>사진 모두 저장 (' + shots.length + '장)</button>' +
+      (canShareFiles(all) ? '<button type="button" class="btn sm" data-allsh>모두 공유</button>' : "");
+    bar.querySelector("[data-all]").onclick = function () {
+      shots.forEach(function (x, i) { setTimeout(function () { save(x.blob, x.name, "image/png"); }, i * 350); });
+    };
+    var as = bar.querySelector("[data-allsh]");
+    if (as) as.onclick = function () { navigator.share({ files: all }).catch(function () {}); };
+    g.insertBefore(bar, g.firstChild);
+  }
+  function pdfToShots(lib, f, onPage) {
+    return f.arrayBuffer().then(function (ab) {
+      return lib.getDocument({ data: new Uint8Array(ab) }).promise;
+    }).then(function (src) {
+      var n = src.numPages, i = 1, cv = document.createElement("canvas"), cx = cv.getContext("2d");
+      function next() {
+        if (i > n || shots.length >= MAX_SHOTS) return Promise.resolve(i - 1);
+        var k = i++; onPage(k - 1, n);
+        return src.getPage(k).then(function (pg) {
+          var vp1 = pg.getViewport({ scale: 1 }), sc = Math.min(3, 2000 / Math.max(vp1.width, vp1.height)), vp = pg.getViewport({ scale: sc });
+          cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+          cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
+          return pg.render({ canvasContext: cx, viewport: vp }).promise;
+        }).then(function () { return canvasPng(cv); }).then(function (b) {
+          addShot(b, baseName(f.name) + (n > 1 ? "_" + k + "쪽" : "") + ".png");
+        }).then(tick).then(next);
+      }
+      return next();
+    });
+  }
+  function hwpToShots(m, f, onPage) {
+    return f.arrayBuffer().then(function (ab) {
+      var doc;
+      try { doc = new m.HwpDocument(new Uint8Array(ab)); }
+      catch (e) { throw new Error(f.name + ": 열 수 없는 한글 파일입니다 (암호가 걸렸거나 손상된 파일일 수 있음)"); }
+      var n = doc.pageCount(), i = 0;
+      function next() {
+        if (i >= n || shots.length >= MAX_SHOTS) { try { doc.free(); } catch (e) {} return Promise.resolve(i); }
+        var k = i++; onPage(k, n);
+        var cv = document.createElement("canvas");
+        doc.renderPageToCanvas(k, cv, 2);
+        // 투명 배경이면 카톡에서 검게 보일 수 있어 흰 바탕에 다시 그린다
+        var out = document.createElement("canvas"); out.width = cv.width; out.height = cv.height;
+        var cx = out.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, out.width, out.height); cx.drawImage(cv, 0, 0);
+        return canvasPng(out).then(function (b) {
+          addShot(b, baseName(f.name) + (n > 1 ? "_" + (k + 1) + "쪽" : "") + ".png");
+        }).then(tick).then(next);
+      }
+      return next();
+    });
+  }
+  function runImg() {
+    clearShots();
+    var needHwp = files.some(function (f) { return ext(f.name) !== "pdf"; }), needPdf = files.some(function (f) { return ext(f.name) === "pdf"; });
+    if (needHwp) setMsg("변환 프로그램 내려받는 중… (처음 한 번만)");
+    return Promise.all([needHwp ? rhwp() : null, needPdf ? pdfjs() : null]).then(function (r) {
+      var m = r[0], lib = r[1], idx = 0, fail = [];
+      function next() {
+        if (idx >= files.length || shots.length >= MAX_SHOTS) return Promise.resolve();
+        var f = files[idx++];
+        var onPage = function (k, n) { setProg(((idx - 1) + k / n) / files.length); setMsg("사진 만드는 중… " + esc(f.name) + " " + (k + 1) + "/" + n + "쪽"); };
+        var job = ext(f.name) === "pdf" ? pdfToShots(lib, f, onPage) : hwpToShots(m, f, onPage);
+        return job.catch(function (e) { console.warn(e); fail.push(e.message || f.name); }).then(next);
+      }
+      return next().then(function () {
+        if (!shots.length) throw new Error(fail.join(" / ") || "만든 사진이 없습니다");
+        shotsBar();
+        return "<b>사진 " + shots.length + "장</b>을 만들었어요. 아래에서 <b>[복사]</b> → 카톡 대화창에 <b>붙여넣기</b> 하세요." +
+          (shots.length >= MAX_SHOTS ? "<br>사진은 한 번에 " + MAX_SHOTS + "장까지만 만듭니다." : "") +
+          (fail.length ? "<br>못 바꾼 파일: " + fail.map(esc).join(" / ") : "");
+      });
+    });
   }
 
   Array.prototype.forEach.call(document.querySelectorAll("[data-tool]"), function (b) {
