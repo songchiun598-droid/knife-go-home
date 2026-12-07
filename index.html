@@ -102,6 +102,7 @@ h1{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
 .ttstrip div{border:1px solid var(--rule);border-radius:7px;padding:6px 8px;background:var(--paper);min-width:0}
 .ttstrip .p{display:block;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-faint)}
 .ttstrip .s{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttstrip .r,.ttweek .r{display:block;font-size:11px;font-weight:400;color:var(--ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ttstrip div.now{border-color:var(--navy);background:color-mix(in srgb,var(--navy) 10%,var(--surface))}
 .ttweek{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed;margin-top:10px}
 .ttweek th,.ttweek td{border:1px solid var(--rule);padding:5px 4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -161,7 +162,10 @@ h1{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
 /* 시간표 */
 .tt{table-layout:fixed;min-width:420px}
 .tt td{padding:0}
-.tt td input{width:100%;border:none;background:none;text-align:center;padding:12px 4px;font:inherit;font-size:13.5px;color:var(--ink)}
+.tt td input{width:100%;border:none;background:none;text-align:center;padding:10px 4px 2px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink)}
+.tt td input::placeholder{color:transparent}
+.tt td input.rm{padding:0 4px 8px;font-size:11.5px;font-weight:400;color:var(--ink-soft)}
+.tt td:hover input::placeholder,.tt td:focus-within input::placeholder{color:var(--ink-faint)}
 .tt td input:focus{background:var(--surface-2);outline:none}
 .tt th:first-child{width:44px}
 .tt td.today,.tt th.today{background:var(--ok-t)}
@@ -537,7 +541,7 @@ details.adv[open] summary::before{content:"▾ "}
 
   <!-- 시간표 -->
   <section id="paneTT" hidden>
-    <p class="hint" style="margin-top:16px">칸을 눌러 과목(반)을 적으세요. 칸에서 나가면 저장됩니다. 교시 수는 설정의 <b>하루 최대 교시 수</b>를 따릅니다.</p>
+    <p class="hint" style="margin-top:16px">칸 위쪽에 <b>수업 이름</b>, 아래쪽 작은 줄에 <b>교실</b>을 적으세요(교실은 안 적어도 됩니다). 칸에서 나가면 저장됩니다. 교시 수는 설정의 <b>하루 최대 교시 수</b>를 따릅니다.</p>
     <div class="tablewrap"><table class="tt" id="ttTable"></table></div>
   </section>
 
@@ -892,7 +896,7 @@ var state={
   cfg:{school:"",dept:"",grade:"",cls:"",docDays:5,periodCount:7,neisMaxPeriod:0},
   roster:[],
   entries:{},
-  timetable:{},     // "요일(0=월)-교시": "과목"
+  timetable:{},     // "요일(0=월)-교시": "수업 이름", "room:요일-교시": "교실"(선택)
   contacts:{},      // 보호자 연락처(선택): "학생이름": {tel:"010-…, 010-…"}
   _meta:{},         // 동기화용: 덩어리별 마지막 수정 시각
   _del:{}           // 동기화용: 지운 기록의 시각
@@ -1451,15 +1455,17 @@ Array.prototype.forEach.call(document.querySelectorAll("#tabDevSeg button"),func
   b.addEventListener("click",function(){tabDev=b.getAttribute("data-v");renderTabCfg()});
 });
 /* 테마: 색 + 밝기 (cfg.theme, cfg.mode) */
+/* 테마마다 강조색(l/d) + 어울리는 바탕색(bl/bd: 바탕·카드·카드2·선·진한선). 같은 색 계열로 살짝 물들인 바탕 */
 var THEMES=[
-  {k:"navy",n:"남색",l:"#1E4C6E",d:"#77AFD4"},
-  {k:"green",n:"초록",l:"#2E6A4E",d:"#63B48D"},
-  {k:"teal",n:"청록",l:"#1D6A73",d:"#5FB3BC"},
-  {k:"purple",n:"보라",l:"#5B4A9A",d:"#A894E0"},
-  {k:"pink",n:"분홍",l:"#B03A6A",d:"#E58AB0"},
-  {k:"orange",n:"주황",l:"#B0561E",d:"#E79A5E"},
-  {k:"ink",n:"먹색",l:"#2F3439",d:"#C9CED2"}
+  {k:"navy",n:"남색",l:"#1E4C6E",d:"#77AFD4",bl:["#EDF1F5","#FBFCFD","#E1E7EE","#D2DAE3","#B3BFCB"],bd:["#11161C","#19212A","#222C36","#2A3540","#3A4754"]},
+  {k:"green",n:"초록",l:"#2E6A4E",d:"#63B48D",bl:["#EDF3EE","#FBFCFA","#E1EAE2","#D1DDD3","#B2C3B5"],bd:["#121814","#1A221C","#232D26","#2B372E","#3B4A3F"]},
+  {k:"teal",n:"청록",l:"#1D6A73",d:"#5FB3BC",bl:["#EBF3F3","#FAFCFC","#DEE9EA","#CEDCDD","#AEC3C5"],bd:["#111819","#182224","#212D2F","#293739","#39494C"]},
+  {k:"purple",n:"보라",l:"#5B4A9A",d:"#A894E0",bl:["#F1EFF7","#FCFBFE","#E6E2F0","#D8D2E6","#BCB3D1"],bd:["#15141C","#1D1B27","#262432","#2F2C3D","#403C52"]},
+  {k:"pink",n:"분홍",l:"#B03A6A",d:"#E58AB0",bl:["#F8EEF2","#FEFBFC","#F0E1E8","#E5D1DA","#CFB2BF"],bd:["#1A1418","#231B20","#2D232A","#372B33","#4A3A45"]},
+  {k:"orange",n:"주황",l:"#B0561E",d:"#E79A5E",bl:["#F7F0E9","#FEFCF9","#EEE3D7","#E2D4C5","#CBB7A2"],bd:["#1A1612","#231D18","#2D2620","#372F27","#4A3F34"]},
+  {k:"ink",n:"먹색",l:"#2F3439",d:"#C9CED2",bl:["#F1F2F3","#FCFCFC","#E5E7E9","#D5D8DB","#B7BCC1"],bd:["#131517","#1B1E21","#24282B","#2D3236","#3D4348"]}
 ];
+var BG_VARS=["--paper","--surface","--surface-2","--rule","--rule-strong"];
 function applyTheme(){
   var t=THEMES.filter(function(x){return x.k===state.cfg.theme})[0]||THEMES[0],m=state.cfg.mode||"auto";
   var root=document.documentElement;
@@ -1467,13 +1473,15 @@ function applyTheme(){
   var dark=m==="dark"||(m==="auto"&&window.matchMedia("(prefers-color-scheme:dark)").matches);
   root.style.setProperty("--navy",dark?t.d:t.l);
   root.style.setProperty("--navy-ink",dark?"#0D1418":"#FFFFFF");
-  var mc=document.querySelector('meta[name="theme-color"]');if(mc)mc.setAttribute("content",dark?"#13171A":"#F1F3EE");
+  var bg=dark?t.bd:t.bl;
+  BG_VARS.forEach(function(v,i){root.style.setProperty(v,bg[i])});
+  var mc=document.querySelector('meta[name="theme-color"]');if(mc)mc.setAttribute("content",bg[0]);
 }
 function renderThemeCfg(){
   var box=$("themeSeg");box.innerHTML="";
   THEMES.forEach(function(t){
     var b=document.createElement("button");b.type="button";
-    b.innerHTML='<i style="background:'+t.l+'"></i>'+t.n;
+    b.innerHTML='<i style="background:'+t.l+';box-shadow:inset -7px 0 0 '+t.bl[2]+'"></i>'+t.n;
     b.setAttribute("aria-pressed",(state.cfg.theme||"navy")===t.k?"true":"false");
     b.addEventListener("click",function(){state.cfg.theme=t.k;save();applyTheme();renderThemeCfg()});
     box.appendChild(b);
@@ -1861,14 +1869,15 @@ function renderHome(){
     if(col<0||col>4)h='<div class="hint" style="margin:0 0 4px">주말입니다. 푹 쉬세요.</div>';
     else{
       var cells=[];
-      for(var p=1;p<=np;p++){var v=(state.timetable[col+"-"+p]||"").trim();
-        cells.push('<div'+(p===cur?' class="now"':'')+'><span class="p">'+p+'교시</span><span class="s">'+(v?esc(v):'—')+'</span></div>')}
+      for(var p=1;p<=np;p++){var v=(state.timetable[col+"-"+p]||"").trim(),r=ttRoom(col,p);
+        cells.push('<div'+(p===cur?' class="now"':'')+'><span class="p">'+p+'교시</span><span class="s">'+(v?esc(v):'—')+'</span>'+(r?'<span class="r">'+esc(r)+'</span>':'')+'</div>')}
       h='<div class="ttstrip">'+cells.join("")+'</div>';
     }
     if(window.matchMedia("(min-width:960px)").matches){
       h+='<table class="ttweek"><tr><th class="p"></th>'+DAYS.map(function(x,i){return '<th'+(i===col?' class="today"':'')+'>'+x+'</th>'}).join("")+'</tr>';
       for(var q=1;q<=np;q++){h+='<tr><th class="p">'+q+'</th>';
-        for(var i=0;i<5;i++)h+='<td'+(i===col?' class="today"':'')+' title="'+esc(state.timetable[i+"-"+q]||"")+'">'+esc(state.timetable[i+"-"+q]||"")+'</td>';
+        for(var i=0;i<5;i++){var sv=state.timetable[i+"-"+q]||"",rv=ttRoom(i,q);
+          h+='<td'+(i===col?' class="today"':'')+' title="'+esc(sv+(rv?" · "+rv:""))+'">'+esc(sv)+(rv?'<span class="r">'+esc(rv)+'</span>':'')+'</td>'}
         h+='</tr>'}
       h+='</table>';
     }
@@ -1899,12 +1908,15 @@ $("homeGoTT").addEventListener("click",function(){switchTab("tt")});
 $("goDay").addEventListener("click",function(){$("theDate").value=iso(new Date());switchTab("day");renderDay()});
 
 /* ---------- 시간표 ---------- */
+/* 교실은 선택: 쓰는 사람만. "room:요일-교시" 키로 같은 timetable 안에 둔다(동기화 그대로) */
+function ttRoom(i,p){return ((state.timetable||{})["room:"+i+"-"+p]||"").trim()}
 function renderTT(){
   var t=$("ttTable"),col=new Date().getDay()-1;
   var h='<thead><tr><th></th>'+DAYS.map(function(d,i){return '<th'+(i===col?' class="today"':'')+'>'+d+'</th>'}).join("")+'</tr></thead><tbody>';
   for(var p=1;p<=periodCount();p++){
     h+='<tr><th>'+p+'</th>';
-    for(var i=0;i<5;i++)h+='<td'+(i===col?' class="today"':'')+'><input type="text" data-k="'+i+'-'+p+'" value="'+esc(state.timetable[i+"-"+p]||"")+'" aria-label="'+DAYS[i]+'요일 '+p+'교시"></td>';
+    for(var i=0;i<5;i++)h+='<td'+(i===col?' class="today"':'')+'><input type="text" data-k="'+i+'-'+p+'" value="'+esc(state.timetable[i+"-"+p]||"")+'" placeholder="수업" aria-label="'+DAYS[i]+'요일 '+p+'교시 수업 이름">'+
+      '<input type="text" class="rm" data-k="room:'+i+'-'+p+'" value="'+esc(ttRoom(i,p))+'" placeholder="교실" aria-label="'+DAYS[i]+'요일 '+p+'교시 교실(선택)"></td>';
     h+='</tr>';
   }
   t.innerHTML=h+'</tbody>';
@@ -2028,6 +2040,10 @@ $("fbSend").addEventListener("click",function(){
 });
 /* 새 기능을 올릴 때마다 맨 위에 한 덩어리 추가 (날짜가 버전 역할) */
 var NEWS=[
+  {d:"2026-12-07",items:[
+    "<b>테마 색</b>을 바꾸면 이제 <b>바탕색</b>도 그 색에 어울리게 함께 바뀌어요. 어두운 화면에서도 같아요. (<b>설정 → 화면</b>)",
+    "<b>시간표</b> 칸에 수업 이름 아래 <b>교실</b>도 적을 수 있어요. 안 적어도 되고, 적으면 홈 시간표에도 작게 보여요."
+  ]},
   {d:"2026-12-05",items:[
     "<b>문자</b> 탭이 생겼어요 (쓰고 싶은 분만). 보호자 번호를 넣어 두면 결석·지각한 학생 옆 <b>[문자]</b>를 누를 때 문자 앱이 번호와 안내 문구가 채워진 채 열려요.",
     "안드로이드 폰에서는 <b>연락처 앱에서 골라</b> 보호자 번호를 넣을 수 있어요. 여러 명을 한꺼번에 골라도 학생 이름으로 알아서 맞춰 넣어요.",
