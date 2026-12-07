@@ -168,6 +168,11 @@ h1{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
 .tt td:hover input::placeholder,.tt td:focus-within input::placeholder{color:var(--ink-faint)}
 .tt td input:focus{background:var(--surface-2);outline:none}
 .tt th:first-child{width:44px}
+.ttbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:12px 0 4px}
+.ttbar #ttState{flex:1;font-size:13px;color:var(--ink-soft)}
+.ttbar #ttState.dirty{color:var(--absent);font-weight:600}
+.ttbar #ttSave{min-width:96px}
+.ttbar #ttSave:disabled{opacity:.45;cursor:default}
 .tt td.today,.tt th.today{background:var(--ok-t)}
 /* 나이스 계획 */
 .plan{margin-top:10px}
@@ -541,8 +546,9 @@ details.adv[open] summary::before{content:"▾ "}
 
   <!-- 시간표 -->
   <section id="paneTT" hidden>
-    <p class="hint" style="margin-top:16px">칸 위쪽에 <b>수업 이름</b>, 아래쪽 작은 줄에 <b>교실</b>을 적으세요(교실은 안 적어도 됩니다). 칸에서 나가면 저장됩니다. 교시 수는 설정의 <b>하루 최대 교시 수</b>를 따릅니다.</p>
+    <p class="hint" style="margin-top:16px">칸 위쪽에 <b>수업 이름</b>, 아래쪽 작은 줄에 <b>교실</b>을 적으세요(교실은 안 적어도 됩니다). 다 적은 뒤 맨 아래 <b>[저장]</b>을 누르세요. 교시 수는 설정의 <b>하루 최대 교시 수</b>를 따릅니다.</p>
     <div class="tablewrap"><table class="tt" id="ttTable"></table></div>
+    <div class="ttbar"><span id="ttState"></span><button type="button" class="btn sm" id="ttRevert" hidden>되돌리기</button><button type="button" class="btn primary" id="ttSave" disabled>저장</button></div>
   </section>
 
   <!-- 오늘 -->
@@ -1970,16 +1976,8 @@ $("goDay").addEventListener("click",function(){$("theDate").value=iso(new Date()
 function ttRoom(i,p){return ((state.timetable||{})["room:"+i+"-"+p]||"").trim()}
 function renderTT(){
   var t=$("ttTable"),col=new Date().getDay()-1;
-  /* 입력 중(칸에 커서가 있을 때)에 동기화로 다시 그리면 커서가 빠진다 → 표는 두고 다른 칸 값만 바꾼다 */
-  var ae=document.activeElement;
-  if(ae&&t.contains(ae)&&t.querySelectorAll("tbody tr").length===periodCount()){
-    Array.prototype.forEach.call(t.querySelectorAll("input"),function(inp){
-      if(inp===ae)return;
-      var k=inp.getAttribute("data-k");
-      inp.value=state.timetable[k]||"";
-    });
-    return;
-  }
+  /* 저장 안 한 입력이 있으면 표를 다시 그리지 않는다(동기화가 와도 적던 내용 그대로) */
+  if(ttDirty&&t.querySelector("tbody"))return;
   var h='<thead><tr><th></th>'+DAYS.map(function(d,i){return '<th'+(i===col?' class="today"':'')+'>'+d+'</th>'}).join("")+'</tr></thead><tbody>';
   for(var p=1;p<=periodCount();p++){
     h+='<tr><th>'+p+'</th>';
@@ -1989,13 +1987,29 @@ function renderTT(){
   }
   t.innerHTML=h+'</tbody>';
   Array.prototype.forEach.call(t.querySelectorAll("input"),function(inp){
-    inp.addEventListener("change",function(){
-      var k=inp.getAttribute("data-k"),v=inp.value.trim();
-      if(v)state.timetable[k]=v;else delete state.timetable[k];
-      save();
-    });
+    inp.addEventListener("input",function(){ttDirty=true;ttBar()});
   });
+  ttDirty=false;ttBar();
 }
+/* 시간표는 [저장]을 눌러야 저장된다 (사용자 요청 2026-12-07: 칸마다 저장되니 입력이 끊김) */
+var ttDirty=false;
+function ttBar(){
+  $("ttSave").disabled=!ttDirty;
+  $("ttRevert").hidden=!ttDirty;
+  var st=$("ttState");
+  st.textContent=ttDirty?"저장 안 한 내용이 있어요":"";
+  st.className=ttDirty?"dirty":"";
+}
+$("ttSave").addEventListener("click",function(){
+  if(!ttDirty)return;
+  Array.prototype.forEach.call($("ttTable").querySelectorAll("input"),function(inp){
+    var k=inp.getAttribute("data-k"),v=inp.value.trim();
+    if(v)state.timetable[k]=v;else delete state.timetable[k];
+  });
+  save();ttDirty=false;renderTT();toast("시간표를 저장했습니다");
+});
+$("ttRevert").addEventListener("click",function(){ttDirty=false;renderTT();toast("저장 전으로 되돌렸습니다")});
+window.addEventListener("beforeunload",function(e){if(ttDirty){e.preventDefault();e.returnValue=""}});
 
 /* ---------- 구글 드라이브 동기화 ---------- */
 var SYNC_TEXT={
@@ -2108,6 +2122,9 @@ $("fbSend").addEventListener("click",function(){
 });
 /* 새 기능을 올릴 때마다 맨 위에 한 덩어리 추가 (날짜가 버전 역할) */
 var NEWS=[
+  {d:"2026-12-07 저녁",items:[
+    "<b>시간표</b>는 이제 다 적은 뒤 맨 아래 <b>[저장]</b>을 눌러야 저장돼요. 적는 도중에 저장 알림이 뜨거나 입력이 끊기지 않아요."
+  ]},
   {d:"2026-12-07 오후",items:[
     "<b>홈 인사말</b>이 요일마다 달라져요. 금요일엔 불금 인사, 쉬는 날 전날엔 \"내일은 쉬는 날이에요!\", 크리스마스·새해·설·추석·스승의 날 같은 날엔 그날만의 인사가 나와요."
   ]},
