@@ -704,7 +704,7 @@ details.adv[open] summary::before{content:"▾ "}
     </div>
     <div class="actions">
       <button class="btn" id="btnPlan" type="button">입력 계획 보기</button>
-      <button class="btn primary" id="btnSendExt" type="button" hidden>확장 프로그램으로 보내기</button>
+      <button class="btn primary" id="btnSendExt" type="button">확장 프로그램으로 보내기</button>
     </div>
     <p class="hint" id="extHint"><b>입력 계획 보기</b>를 누르면 날짜별로 나이스에서 고를 출결 구분, 누를 칸, 사유칸 내용을 정리해 줍니다. 나이스 화면 옆에 띄워 두고 그대로 입력하세요.<br>🛠 PC 크롬에 <b>칼퇴쌤 확장 프로그램</b>을 설치하면 나이스에 자동으로 채워 줘요. <a class="extDl" href="teacher-helper-neis.zip" download="칼퇴쌤-나이스확장.zip">내려받기</a> · <button type="button" class="linkbtn extGuide">설치 방법</button> (설치 뒤 이 페이지를 새로고침하세요)</p>
     <div class="plan" id="planBox"></div>
@@ -2709,7 +2709,10 @@ $("btnSendExt").addEventListener("click",function(){
   var days=TH_NEIS.build(neisEntries(),neisMax());
   renderPlan(days);
   if(!days.length){toast("보낼 출결이 없습니다");return}
-  if(!extReady){toast("확장 프로그램이 없습니다. 설치 후 이 페이지를 새로고침하세요");return}
+  if(!extReady){
+    askConfirm("확장 프로그램과 아직 연결되지 않았어요.\n\n· 이미 설치했다면: 이 페이지를 새로고침(F5) 하세요.\n  (설치·새로고침 전에 열어 둔 페이지는 연결이 안 돼요)\n· 아직 안 했다면: 설명서를 보고 설치해 주세요.","설명서 보기").then(function(ok){if(ok)openExtGuide()});
+    return;
+  }
   window.postMessage({source:"teacher-helper",type:"NEIS_PLAN",payload:{
     days:days,maxPeriod:neisMax(),sentAt:new Date().toISOString(),
     names:state.roster.map(function(s){return s.name}),   // 확장의 "화면 구조 저장"에서 이름을 가리는 데만 쓴다
@@ -2721,6 +2724,7 @@ window.addEventListener("message",function(ev){
   if(ev.data.type==="ACK")toast(ev.data.count+"일치 출결을 확장 프로그램에 보냈습니다. 나이스 탭으로 가세요");
 });
 window.postMessage({source:"teacher-helper",type:"PING"},location.origin);
+setTimeout(function(){if(!extReady)window.postMessage({source:"teacher-helper",type:"PING"},location.origin)},1500);
 
 /* ---------- 확장 프로그램 내려받기 · 설명서 ----------
    확장을 고치면: extension/ 을 teacher-helper-neis.zip 으로 다시 묶어 web/ 에 올리고 EXT_VER 를 manifest 버전으로 바꾼다 */
