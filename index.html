@@ -285,6 +285,42 @@ h1{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
 .news .when{margin-top:12px;font-size:12px;color:var(--ink-faint);font-family:"IBM Plex Mono",monospace}
 .news ul{margin:5px 0 0;padding-left:18px;font-size:13.5px;line-height:1.7;color:var(--ink-soft)}
 .news .btn{width:100%;margin-top:16px}
+/* 나이스 확장 카드 · 설명서 · 동의 */
+.extcard{margin-bottom:12px;border:1.5px solid var(--navy);background:linear-gradient(135deg,color-mix(in srgb,var(--navy) 10%,var(--surface)),var(--surface))}
+.exthero{display:flex;gap:10px;align-items:center}
+.exthero .ic{font-size:26px;line-height:1}
+.exthero b{display:block;font-size:17px;color:var(--navy);line-height:1.35}
+.exthero span{display:block;font-size:12.5px;color:var(--ink-soft);margin-top:2px}
+.extpts{margin:10px 0 0;padding-left:18px;font-size:13px;line-height:1.7;color:var(--ink-soft)}
+.extcard p{margin:0;font-size:13px;line-height:1.6;color:var(--ink-soft)}
+.extcard .st{margin-top:6px;font-size:12.5px}
+.extcard .st.new{color:var(--absent);font-weight:700}
+.extcard .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.extcard .row .btn{flex:1;text-decoration:none;text-align:center}
+.guide ol{margin:10px 0 0;padding-left:20px;font-size:13.5px;line-height:1.75;color:var(--ink-soft)}
+.guide ol li{margin-bottom:6px}
+.guide h3{margin:16px 0 0;font-size:14px}
+.guide code{font-family:"IBM Plex Mono",monospace;background:var(--rule);padding:1px 5px;border-radius:4px;font-size:12.5px}
+.guide .note{margin-top:12px;font-size:12.5px;line-height:1.6;color:var(--ink-faint)}
+.guide .gbtns{display:flex;gap:8px;margin-top:16px}
+.guide .gbtns .btn{flex:1;margin-top:0;text-decoration:none;text-align:center}
+#consentBox{z-index:60}
+#extDlBox{z-index:55}
+#extDlBox .card{max-width:520px}
+#extDlBox .lead{margin:6px 0 0;font-size:13px;color:var(--ink-soft)}
+#extDlBox ul{margin:10px 0 0}
+#extDlNo{display:block;margin:10px auto 0;background:none;border:0;color:var(--ink-faint);font-size:12.5px;text-decoration:underline;cursor:pointer}
+#consentBox .card{max-width:480px}
+#consentBox .lead{margin:8px 0 0;font-size:13px;line-height:1.6;color:var(--ink-soft)}
+#consentBox ul{margin:10px 0 0}
+.agrees{margin-top:14px;border:1px solid var(--rule);border-radius:10px;padding:4px 12px}
+.agrees label{display:flex;align-items:flex-start;gap:9px;padding:9px 0;font-size:13.5px;line-height:1.5;cursor:pointer}
+.agrees label+label{border-top:1px solid var(--rule)}
+.agrees label.all{font-weight:700}
+.agrees input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--navy)}
+.agrees a{margin-left:4px;font-size:12px;color:var(--ink-faint)}
+#consentNo{display:block;margin:10px auto 0;background:none;border:0;color:var(--ink-faint);font-size:12.5px;text-decoration:underline;cursor:pointer}
+#consentMsg{margin-top:10px;font-size:13px;color:var(--absent);text-align:center}
 .foot{margin-top:24px;font-size:13px;color:var(--ink-soft);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 .foot a{color:var(--navy)}
 /* 문자 */
@@ -539,6 +575,19 @@ details.adv[open] summary::before{content:"▾ "}
         </div>
       </div>
       <div class="homecol">
+        <div class="card extcard" id="extCard">
+          <div class="exthero"><span class="ic" aria-hidden="true">⚡</span><div><b>나이스에 출결을 자동으로 입력해 드려요!</b><span>여기 적은 출결을 나이스 일일출결관리에 한 번에 채워 줘요</span></div></div>
+          <ul class="extpts">
+            <li>PC 크롬에 <b>한 번만 설치</b>하면 끝 (무료)</li>
+            <li>날짜마다 조회 → 입력 → 저장까지 알아서</li>
+            <li><b>출결마감</b>은 선생님이 확인하고 직접 눌러요</li>
+          </ul>
+          <div class="st" id="extState">설치돼 있지 않아요.</div>
+          <div class="row">
+            <a class="btn primary sm extDl" href="teacher-helper-neis.zip" download="교사도우미-나이스확장.zip">내려받기</a>
+            <button class="btn sm extGuide" type="button">설명서 (설치 방법)</button>
+          </div>
+        </div>
         <div class="card" id="toolsCard">
           <div class="cardhead"><span>문서 도구</span><span class="sub">파일은 이 컴퓨터 안에서만 처리돼요 (어디에도 올라가지 않음)</span></div>
           <div class="toolbtns">
@@ -551,7 +600,7 @@ details.adv[open] summary::before{content:"▾ "}
         </div>
       </div>
     </div>
-    <div class="foot"><button type="button" class="fbLink">의견 보내기</button><button type="button" class="newsLink">새 소식</button></div>
+    <div class="foot"><button type="button" class="fbLink">의견 보내기</button><button type="button" class="newsLink">새 소식</button><button type="button" class="extGuide">확장 프로그램 설명서</button></div>
   </section>
 
   <!-- 시간표 -->
@@ -657,7 +706,7 @@ details.adv[open] summary::before{content:"▾ "}
       <button class="btn" id="btnPlan" type="button">입력 계획 보기</button>
       <button class="btn primary" id="btnSendExt" type="button" hidden>확장 프로그램으로 보내기</button>
     </div>
-    <p class="hint" id="extHint"><b>입력 계획 보기</b>를 누르면 날짜별로 나이스에서 고를 출결 구분, 누를 칸, 사유칸 내용을 정리해 줍니다. 나이스 화면 옆에 띄워 두고 그대로 입력하세요.<br>🛠 나이스에 <b>자동으로 채워 주는 크롬 확장 프로그램은 준비 중</b>입니다.</p>
+    <p class="hint" id="extHint"><b>입력 계획 보기</b>를 누르면 날짜별로 나이스에서 고를 출결 구분, 누를 칸, 사유칸 내용을 정리해 줍니다. 나이스 화면 옆에 띄워 두고 그대로 입력하세요.<br>🛠 PC 크롬에 <b>교사 도우미 확장 프로그램</b>을 설치하면 나이스에 자동으로 채워 줘요. <a class="extDl" href="teacher-helper-neis.zip" download="교사도우미-나이스확장.zip">내려받기</a> · <button type="button" class="linkbtn extGuide">설치 방법</button> (설치 뒤 이 페이지를 새로고침하세요)</p>
     <div class="plan" id="planBox"></div>
   </section>
 
@@ -807,6 +856,82 @@ details.adv[open] summary::before{content:"▾ "}
     </div>
   </div>
 </div>
+<div class="news guide" id="extGuideBox" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="extGuideTitle">
+    <h2 id="extGuideTitle">확장 프로그램 설명서</h2>
+    <p class="note" style="margin-top:6px">PC 크롬(또는 웨일·엣지)에서만 돼요. 처음 한 번만 하면 됩니다. 최신 버전: <b id="extGuideVer"></b></p>
+    <h3>처음 설치하기</h3>
+    <ol>
+      <li>아래 <b>[내려받기]</b>를 눌러 <b>교사도우미-나이스확장.zip</b> 파일을 받아요.</li>
+      <li>받은 파일을 오른쪽 클릭 → <b>압축 풀기(모두 압축 풀기)</b>. 풀린 폴더는 <b>문서</b>처럼 <b>안 지울 곳</b>에 두세요. 폴더를 지우면 확장 프로그램도 꺼져요.</li>
+      <li>크롬 주소창에 <code>chrome://extensions</code> 를 붙여넣고 Enter. <button type="button" class="linkbtn" id="extCopyUrl">주소 복사</button></li>
+      <li>오른쪽 위 <b>개발자 모드</b>를 켜요.</li>
+      <li>왼쪽 위 <b>[압축해제된 확장 프로그램을 로드합니다]</b>를 누르고, 2번에서 푼 폴더를 골라요.</li>
+      <li>목록에 <b>교사 도우미 - 나이스 입력</b>이 생기면 끝. 이 페이지를 <b>새로고침(F5)</b> 하면 홈에 "설치돼 있어요"가 떠요.</li>
+    </ol>
+    <h3>쓰는 법</h3>
+    <ol>
+      <li>웹앱 <b>월말·나이스</b>에서 기간을 고르고 <b>[확장 프로그램으로 보내기]</b>.</li>
+      <li>나이스에 직접 로그인 → <b>일일출결관리(담임)</b> 화면을 열면 오른쪽 아래에 입력 창이 떠요.</li>
+      <li>날짜마다 조회·입력·저장까지 해 줘요. 나이스 화면에서 확인한 뒤 <b>[출결마감]은 선생님이 직접</b> 누르세요.</li>
+    </ol>
+    <h3>새 버전이 나오면</h3>
+    <ol>
+      <li>홈에 <b>"새 버전이 나왔어요"</b>가 뜨면 다시 <b>[내려받기]</b>.</li>
+      <li>처음 풀었던 <b>같은 폴더에 덮어써서</b> 압축을 풀어요.</li>
+      <li><code>chrome://extensions</code> 에서 교사 도우미의 <b>새로고침(↻)</b> 버튼을 누르고, 이 페이지와 나이스 탭도 새로고침.</li>
+    </ol>
+    <p class="note">⚠ 학교 PC는 개발자 모드가 막혀 있을 수 있어요. 학교·교육청의 정보보안 지침을 먼저 확인해 주세요.<br>보낸 출결은 선생님 크롬 안에만 잠시 보관되고 24시간 뒤 저절로 지워져요.</p>
+    <div class="gbtns">
+      <a class="btn primary extDl" href="teacher-helper-neis.zip" download="교사도우미-나이스확장.zip">내려받기</a>
+      <button class="btn" id="extGuideOk" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="news" id="consentBox" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
+    <h2 id="consentTitle">교사 도우미를 쓰기 전에 확인해 주세요</h2>
+    <p class="lead">교사 도우미는 한 선생님이 개인적으로 만들어 <b>무료로 나누는 비공식 도구</b>입니다. 교육부·교육청·나이스(NEIS)와 관계가 없으며, 이들이 만들거나 검증·승인하지 않았습니다.</p>
+    <ul>
+      <li><b>학생 정보는 선생님이 관리해요.</b> 입력한 학생 명단·출결·보호자 번호는 선생님 기기와 (연결하면) 선생님 구글 드라이브에만 저장되고, 운영자는 받지도 보지도 못합니다. 이 정보를 보관·이용하는 책임은 선생님과 소속 학교에 있으니, 학교·교육청의 개인정보·정보보안 지침에 맞는지 먼저 확인해 주세요.</li>
+      <li><b>최종 확인은 선생님이 해요.</b> 앱이 보여 주는 집계·서류·문자·변환 파일과 확장 프로그램이 넣은 출결은 돕는 용도일 뿐입니다. 나이스 등 공식 기록, 출결마감, 보호자에게 보내는 문자는 선생님이 직접 확인하고 결정합니다.</li>
+      <li><b>백업은 선생님이 해요.</b> 기기·브라우저 데이터가 지워지면 기록이 사라질 수 있고, 운영자는 되살릴 수 없습니다.</li>
+      <li><b>책임의 한계.</b> 앱은 무료로 "있는 그대로" 제공되며 오류나 중단이 없음을 보장하지 않습니다. 운영자에게 고의 또는 중대한 과실이 없는 한, 앱 사용으로 생긴 손해(입력 오류, 기록 손실, 업무상 불이익 등)에 대해 책임지지 않습니다.</li>
+    </ul>
+    <div class="agrees">
+      <label class="all"><input type="checkbox" id="agAll"> 모두 동의합니다</label>
+      <label><input type="checkbox" class="ag"> <span>(필수) 이용약관에 동의합니다<a href="terms.html" target="_blank" rel="noopener">보기</a></span></label>
+      <label><input type="checkbox" class="ag"> <span>(필수) 개인정보처리방침에 동의합니다<a href="privacy.html" target="_blank" rel="noopener">보기</a></span></label>
+      <label><input type="checkbox" class="ag"> <span>(필수) 학교·교육청 지침을 확인했고, 제 판단과 책임으로 사용합니다</span></label>
+    </div>
+    <button class="btn primary" id="consentOk" type="button" disabled>동의하고 시작하기</button>
+    <button id="consentNo" type="button">동의하지 않음</button>
+    <div id="consentMsg" hidden>동의하지 않으면 교사 도우미를 쓸 수 없어요. 이 창을 닫아 주세요.</div>
+  </div>
+</div>
+
+<div class="news" id="extDlBox" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="extDlTitle">
+    <h2 id="extDlTitle">⚡ 나이스 자동 입력 확장 프로그램</h2>
+    <p class="lead">내려받기 전에 꼭 읽어 주세요.</p>
+    <ul>
+      <li><b>하는 일.</b> 웹앱 <b>월말·나이스</b>에서 보낸 출결을, 선생님이 직접 로그인한 나이스 <b>일일출결관리(담임)</b> 화면에 입력하고 <b>[저장]</b>까지 누릅니다. <b>[출결마감]은 누르지 않습니다.</b> 나이스 아이디·비밀번호는 다루지 않습니다.</li>
+      <li><b>비공식 프로그램.</b> 교육부·교육청·나이스(NEIS)가 만들거나 검증·승인한 프로그램이 아니며, 크롬 웹스토어 심사도 거치지 않은 개인 배포 도구입니다.</li>
+      <li><b>틀릴 수 있어요.</b> 나이스 화면이 바뀌거나 인터넷·브라우저 상태에 따라 잘못 들어가거나 빠질 수 있습니다. 저장 뒤 <b>반드시 나이스 화면에서 학생별 출결을 직접 확인</b>하고 틀린 곳은 직접 고쳐 주세요. 출결의 정확성과 출결마감 책임은 입력한 선생님께 있습니다.</li>
+      <li><b>학교 지침 확인.</b> 업무용 PC에 프로그램을 설치해도 되는지 소속 학교·교육청의 정보보안 지침을 먼저 확인해 주세요. 지침을 어겨 생긴 문제는 사용자 책임입니다.</li>
+      <li><b>이 페이지에서 받은 파일만.</b> 다른 사람이 고쳤거나 다른 곳에서 받은 파일은 쓰지 마세요. 고쳐 쓴 파일로 생긴 결과는 책임지지 않습니다.</li>
+      <li><b>책임의 한계.</b> 무료로 "있는 그대로" 제공되며, 운영자에게 고의 또는 중대한 과실이 없는 한 사용으로 생긴 입력 오류·기록 손실·업무상 불이익 등 손해에 대해 책임지지 않습니다.</li>
+    </ul>
+    <div class="agrees">
+      <label><input type="checkbox" class="xag"> <span>(필수) 위 내용을 읽고 이해했으며, 저장된 결과를 나이스에서 직접 확인하겠습니다</span></label>
+      <label><input type="checkbox" class="xag"> <span>(필수) 학교·교육청 정보보안 지침을 확인했고, 제 판단과 책임으로 설치합니다</span></label>
+    </div>
+    <button class="btn primary" id="extDlOk" type="button" disabled>동의하고 내려받기</button>
+    <button id="extDlNo" type="button" class="consentNoLike">취소</button>
+  </div>
+</div>
+
 <div class="news" id="newsBox" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="newsTitle">
     <h2 id="newsTitle">새 소식</h2>
@@ -2132,6 +2257,10 @@ $("fbSend").addEventListener("click",function(){
 });
 /* 새 기능을 올릴 때마다 맨 위에 한 덩어리 추가 (날짜가 버전 역할) */
 var NEWS=[
+  {d:"2026-12-09",items:[
+    "<b>나이스 자동 입력 확장 프로그램</b>을 홈에서 바로 내려받을 수 있어요 (PC 크롬). <b>[설명서]</b>를 누르면 설치 방법이 나와요. 새 버전이 나오면 홈에 알려 드려요.",
+    "처음 쓸 때 <b>이용약관·개인정보처리방침 동의</b>를 받아요. 기기마다 한 번만 하면 돼요."
+  ]},
   {d:"2026-12-08",items:[
     "홈 <b>문서 도구</b>에 <b>사진으로 만들기</b>가 생겼어요. 한글(hwp·hwpx)이나 PDF를 쪽마다 사진으로 바꿔요. <b>[복사]</b>를 누르고 카톡 대화창에 붙여넣기(Ctrl+V) 하면 바로 보내져요. 폰에서는 <b>[공유]</b>로 카톡에 보낼 수 있어요."
   ]},
@@ -2583,10 +2712,78 @@ $("btnSendExt").addEventListener("click",function(){
 });
 window.addEventListener("message",function(ev){
   if(ev.source!==window||!ev.data||ev.data.source!=="teacher-helper-ext")return;
-  if(ev.data.type==="HELLO"){extReady=true;$("btnSendExt").hidden=false;$("extHint").innerHTML="✅ 확장 프로그램이 연결돼 있습니다. 보낸 뒤 나이스 <b>일일출결관리(담임)</b> 화면을 열면 오른쪽 아래에 입력 창이 뜹니다. 날짜마다 [조회]·입력·[저장]까지 하고, [출결마감]은 선생님이 확인 뒤 직접 누릅니다."}
+  if(ev.data.type==="HELLO"){extReady=true;$("btnSendExt").hidden=false;$("extHint").innerHTML="✅ 확장 프로그램이 연결돼 있습니다. 보낸 뒤 나이스 <b>일일출결관리(담임)</b> 화면을 열면 오른쪽 아래에 입력 창이 뜹니다. 날짜마다 [조회]·입력·[저장]까지 하고, [출결마감]은 선생님이 확인 뒤 직접 누릅니다."+(verLess(ev.data.version,EXT_VER)?' <b style="color:var(--absent)">🔔 새 버전('+EXT_VER+')이 나왔어요. <button type="button" class="linkbtn extGuide">업데이트 방법</button></b>':"");renderExtCard(ev.data.version)}
   if(ev.data.type==="ACK")toast(ev.data.count+"일치 출결을 확장 프로그램에 보냈습니다. 나이스 탭으로 가세요");
 });
 window.postMessage({source:"teacher-helper",type:"PING"},location.origin);
+
+/* ---------- 확장 프로그램 내려받기 · 설명서 ----------
+   확장을 고치면: extension/ 을 teacher-helper-neis.zip 으로 다시 묶어 web/ 에 올리고 EXT_VER 를 manifest 버전으로 바꾼다 */
+var EXT_VER="0.4.3";
+function verLess(a,b){
+  a=String(a||"0").split(".");b=String(b||"0").split(".");
+  for(var i=0;i<Math.max(a.length,b.length);i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x<y}
+  return false;
+}
+function renderExtCard(ver){
+  var st=$("extState");if(!st)return;
+  if(!ver){st.className="st";st.textContent="아직 설치돼 있지 않아요. [내려받기] 뒤 설명서대로 넣어 주세요.";return}
+  if(verLess(ver,EXT_VER)){st.className="st new";st.textContent="🔔 새 버전 "+EXT_VER+"이 나왔어요 (지금 "+ver+"). 내려받아 같은 폴더에 덮어쓰고 확장 프로그램 새로고침(↻)을 눌러 주세요.";return}
+  st.className="st";st.textContent="✅ 설치돼 있어요 (버전 "+ver+", 최신)";
+}
+if(IS_MOBILE)$("extCard").hidden=true;
+renderExtCard(null);
+$("extGuideVer").textContent=EXT_VER;
+function openExtGuide(){var b=$("extGuideBox");b.hidden=false;b.querySelector(".card").scrollTop=0;$("extGuideOk").focus({preventScroll:true})}
+document.addEventListener("click",function(e){
+  var g=e.target.closest&&e.target.closest(".extGuide");
+  if(g){e.preventDefault();openExtGuide()}
+  var d=e.target.closest&&e.target.closest(".extDl");
+  if(d&&!d.dataset.go){e.preventDefault();openExtDl()}
+});
+/* 확장 내려받기 전 동의 (내려받을 때마다 확인) */
+var EXT_CONSENT_KEY="th_ext_consent";
+function openExtDl(){
+  Array.prototype.forEach.call(document.querySelectorAll("#extDlBox .xag"),function(x){x.checked=false});
+  $("extDlOk").disabled=true;$("extDlBox").hidden=false;$("extDlBox").querySelector(".card").scrollTop=0;
+}
+Array.prototype.forEach.call(document.querySelectorAll("#extDlBox .xag"),function(x){x.addEventListener("change",function(){
+  $("extDlOk").disabled=!Array.prototype.every.call(document.querySelectorAll("#extDlBox .xag"),function(y){return y.checked});
+})});
+$("extDlNo").addEventListener("click",function(){$("extDlBox").hidden=true});
+$("extDlOk").addEventListener("click",function(){
+  try{localStorage.setItem(EXT_CONSENT_KEY,JSON.stringify({v:CONSENT_VER,ext:EXT_VER,at:new Date().toISOString()}))}catch(e){}
+  $("extDlBox").hidden=true;
+  var a=document.createElement("a");a.href="teacher-helper-neis.zip";a.download="교사도우미-나이스확장.zip";a.className="extDl";a.dataset.go="1";
+  document.body.appendChild(a);a.click();a.remove();
+  toast("내려받기를 시작했어요. 설명서대로 설치해 주세요");
+  setTimeout(openExtGuide,600);
+});
+$("extGuideOk").addEventListener("click",function(){$("extGuideBox").hidden=true});
+$("extGuideBox").addEventListener("click",function(e){if(e.target===$("extGuideBox"))$("extGuideBox").hidden=true});
+$("extCopyUrl").addEventListener("click",function(){
+  var u="chrome://extensions";
+  (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast("주소를 복사했어요. 크롬 주소창에 붙여넣기(Ctrl+V) 하세요")},function(){toast("주소창에 chrome://extensions 를 직접 쳐 주세요")});
+});
+
+/* ---------- 이용 동의 (처음 한 번, 기기마다) ---------- */
+var CONSENT_KEY="th_consent",CONSENT_VER="2026-12-09";
+function hasConsent(){try{var c=JSON.parse(localStorage.getItem(CONSENT_KEY)||"null");return !!(c&&c.v===CONSENT_VER)}catch(e){return false}}
+var consentWait=[];
+function afterConsent(fn){if(hasConsent())fn();else consentWait.push(fn)}
+(function(){
+  var all=$("agAll"),ags=Array.prototype.slice.call(document.querySelectorAll("#consentBox .ag"));
+  function sync(){var ok=ags.every(function(a){return a.checked});all.checked=ok;$("consentOk").disabled=!ok;if(ok)$("consentMsg").hidden=true}
+  all.addEventListener("change",function(){ags.forEach(function(a){a.checked=all.checked});sync()});
+  ags.forEach(function(a){a.addEventListener("change",sync)});
+  $("consentOk").addEventListener("click",function(){
+    try{localStorage.setItem(CONSENT_KEY,JSON.stringify({v:CONSENT_VER,at:new Date().toISOString()}))}catch(e){}
+    $("consentBox").hidden=true;
+    var w=consentWait;consentWait=[];w.forEach(function(f){try{f()}catch(e){}});
+  });
+  $("consentNo").addEventListener("click",function(){$("consentMsg").hidden=false});
+  if(!hasConsent()){$("consentBox").hidden=false;setTimeout(function(){all.focus()},50)}
+})();
 
 /* ---------- 시작 ---------- */
 (function init(){
@@ -2609,7 +2806,7 @@ window.postMessage({source:"teacher-helper",type:"PING"},location.origin);
   // 새 소식: 처음 온 사람은 건너뛰고, 쓰던 사람에게만 바뀐 점을 한 번 보여준다
   try{
     if(!state.roster.length)localStorage.setItem(NEWS_KEY,NEWS[0].d);
-    else if((localStorage.getItem(NEWS_KEY)||"")<NEWS[0].d)setTimeout(function(){showNews(false)},400);
+    else if((localStorage.getItem(NEWS_KEY)||"")<NEWS[0].d)afterConsent(function(){setTimeout(function(){showNews(false)},400)});
   }catch(e){}
   if(SY&&!APP){
     SY.init({
