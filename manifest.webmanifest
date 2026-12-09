@@ -1,6 +1,6 @@
 {
-  "name": "교사 도우미",
-  "short_name": "교사도우미",
+  "name": "칼퇴쌤",
+  "short_name": "칼퇴쌤",
   "description": "출결 · 서류 · 시간표 · 나이스 입력 도우미",
   "start_url": "./",
   "scope": "./",
