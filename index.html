@@ -1187,6 +1187,7 @@ function appShare(name,text){
 function normalize(){
   for(var k in state.entries){
     var e=state.entries[k]; if(!e)continue;
+    if(e.reason==="질병"&&e.docKind==="결석신고서")e.docKind="진료확인서";   // 2026-12-10: 질병 서류 기본값 변경
     if(!Array.isArray(e.periods)){
       e.periods = e.period ? String(e.period).split(/[^0-9가-힣]+/).filter(Boolean) : [];
     }
@@ -1311,7 +1312,7 @@ function renderDocAlert(){
     var d=document.createElement("div");d.className="dal";
     d.innerHTML='<div class="who"><b>'+esc(e.name)+'</b>'+
       '<span>'+esc(e.date.slice(5))+'('+wd(e.date)+') '+esc(e.type)+'·'+esc(e.reason)+
-      ' — '+esc(e.docKind||"결석신고서")+'</span></div>';
+      ' — '+esc(e.docKind||defDoc(e))+'</span></div>';
     var ed=document.createElement("button");
     ed.type="button";ed.className="ghost";ed.textContent="수정";
     ed.addEventListener("click",function(){editEntry(e)});
@@ -1342,7 +1343,7 @@ function renderDoc(){
     c.innerHTML='<div class="info"><div class="top">'+esc(e.name)+
       ' <span class="mono" style="font-size:12px;color:var(--ink-faint)">'+esc(e.no)+'번</span></div>'+
       '<div class="sub">'+esc(e.date)+'('+wd(e.date)+') '+esc(e.type)+'·'+esc(e.reason)+
-      ' — '+esc(e.docKind||"결석신고서")+'</div></div>';
+      ' — '+esc(e.docKind||defDoc(e))+'</div></div>';
     var btns=document.createElement("div");btns.className="btns";
     var ed=document.createElement("button");
     ed.className="mini ghost";ed.type="button";ed.textContent="수정";
@@ -1361,7 +1362,7 @@ function renderDoc(){
   done.slice(0,40).forEach(function(e){
     var c=document.createElement("div");c.className="doccard done";
     c.innerHTML='<div class="info"><div class="top">'+esc(e.name)+'</div>'+
-      '<div class="sub">'+esc(e.date)+' '+esc(e.type)+'·'+esc(e.reason)+' — '+esc(e.docKind||"결석신고서")+
+      '<div class="sub">'+esc(e.date)+' '+esc(e.type)+'·'+esc(e.reason)+' — '+esc(e.docKind||defDoc(e))+
       (e.docSubAt?' · '+esc(e.docSubAt)+' 접수':'')+'</div></div>'+
       '<span class="dday done">완료</span>';
     var btn=document.createElement("button");
@@ -1455,7 +1456,7 @@ function openSheet(date,s){
   var e=state.entries[key(date,s.no)];
   cur.draft=e?clone(e):{
     date:date,no:s.no,name:s.name,type:"출석",reason:"질병",periods:[],time:"",
-    memo:"",docNeeded:false,docKind:"결석신고서",docSub:false,docSubAt:null};
+    memo:"",docNeeded:false,docKind:"진료확인서",docSub:false,docSubAt:null};
   $("shName").textContent=s.name+" ("+s.no+"번)";
   $("shDate").textContent=date+" ("+wd(date)+"요일)";
   syncSheet();
@@ -1514,7 +1515,7 @@ function syncSheet(){
     $("shMemo").value=d.memo||"";
     $("tgDoc").setAttribute("aria-pressed",d.docNeeded?"true":"false");
     $("docKindWrap").hidden=!d.docNeeded;
-    $("shDocKind").value=d.docKind||"결석신고서";
+    $("shDocKind").value=d.docKind||defDoc(d);
     $("tgSub").hidden=!d.docNeeded;
     $("tgSub").setAttribute("aria-pressed",d.docSub?"true":"false");
     $("subText").textContent=d.docSub?("받음"+(d.docSubAt?" · "+d.docSubAt:"")):"아직 안 받음";
@@ -1535,9 +1536,13 @@ Array.prototype.forEach.call($("segReason").querySelectorAll("button"),function(
   b.addEventListener("click",function(){
     cur.draft.reason=b.getAttribute("data-v");
     cur.draft.docTouched=false;
+    if(!cur.draft.docKindTouched){cur.draft.docKind=defDoc(cur.draft);$("shDocKind").value=cur.draft.docKind}
     autoDoc();syncSheet();
   });
 });
+/* 서류 종류 기본값: 질병이면 진료확인서, 나머지는 결석신고서 */
+function defDoc(e){return e&&e.reason==="질병"?"진료확인서":"결석신고서"}
+$("shDocKind").addEventListener("change",function(){cur.draft.docKind=this.value;cur.draft.docKindTouched=true});
 function autoDoc(){
   var d=cur.draft;
   if(d.docTouched)return;
@@ -1567,7 +1572,7 @@ function doSave(){
   if(d.type==="출석"||d.type==="결석")d.periods=[];
   d.time=$("shTime").value.trim();
   d.memo=$("shMemo").value.trim();
-  d.docKind=$("shDocKind").value;
+  d.docKind=$("shDocKind").value;delete d.docKindTouched;
   if(d.type==="출석") delete state.entries[key(cur.date,cur.no)];
   else state.entries[key(cur.date,cur.no)]=d;
   save();closeSheet();renderAll();
@@ -1998,7 +2003,7 @@ $("btnXlsx").addEventListener("click",async function(){
   list.forEach(function(e){
     d.push([e.date,wd(e.date),Number(e.no)||e.no,e.name,e.type,e.reason,fmtPeriods(e.periods),
       e.time||"",e.memo||"",
-      e.docNeeded?(e.docKind||"결석신고서"):"불필요",
+      e.docNeeded?(e.docKind||defDoc(e)):"불필요",
       e.docNeeded?(e.docSub?("받음 "+(e.docSubAt||"")):"미제출"):"-"]);
   });
   var ws2=XLSX.utils.aoa_to_sheet(d);
@@ -2299,7 +2304,8 @@ $("fbSend").addEventListener("click",function(){
 var NEWS=[
   {d:"2026-12-10",items:[
     "홈에 <b>세특 작성 도우미</b>가 생겼어요 (PC). 성취기준과 수준을 고르면 AI(구글 Gemini)가 과목 세특 초안을 써 줘요. <b>[바로 열기]</b>는 항상 최신 버전이에요. 처음 쓸 때 안내에 동의해야 해요.",
-    "AI 초안은 꼭 확인·수정한 뒤 학생부에 적어 주세요. 학생 이름은 보내지 않지만, 학생을 알아볼 수 있는 내용은 넣지 마세요."
+    "AI 초안은 꼭 확인·수정한 뒤 학생부에 적어 주세요. 학생 이름은 보내지 않지만, 학생을 알아볼 수 있는 내용은 넣지 마세요.",
+    "<b>질병</b>으로 빠진 학생의 서류 이름이 <b>결석신고서</b> 대신 <b>진료확인서</b>로 나와요. 이미 적어 둔 기록도 바뀌어요. 다른 서류는 입력 창의 <b>서류 종류</b>에서 고를 수 있어요."
   ]},
   {d:"2026-12-09 오후",items:[
     "이름이 <b>칼퇴쌤</b>으로 바뀌었어요! 주소도 <b>songchiun598-droid.github.io/knife-go-home/</b> 으로 바뀌었어요 (옛 주소로 들어와도 자동으로 넘어와요). 즐겨찾기·바탕화면 바로가기는 새 주소로 다시 만들어 주세요.",
@@ -2417,7 +2423,7 @@ function attPhrase(e){
 }
 function attMsg(e){
   var v=baseVars();v.이름=e.name;v.날짜=(e.date===iso(new Date())?"오늘("+korDate(e.date)+")":korDate(e.date));
-  v.출결=attPhrase(e);v.종류=e.type;v.사유=e.reason||"";v.서류=e.docKind||"결석신고서";
+  v.출결=attPhrase(e);v.종류=e.type;v.사유=e.reason||"";v.서류=e.docKind||defDoc(e);
   return fillTpl(state.cfg.smsTplAtt||TPL_ATT,v);
 }
 function morningMsg(s,d){
@@ -2661,7 +2667,7 @@ var MODE_HINT={
 function curTpl(){return TPL_MODES[smsMode()]}
 function tplSample(t){
   var m=smsMode(),v=baseVars();v.이름="홍길동";v.날짜="오늘("+korDate(iso(new Date()))+")";
-  v.출결="등교하지 않아";v.종류="결석";v.사유="질병";v.서류="결석신고서";
+  v.출결="등교하지 않아";v.종류="결석";v.사유="질병";v.서류="진료확인서";
   if(!v.학교)v.학교="○○고등학교";if(!v.반)v.반="2학년 1반";
   return fillTpl(t,v);
 }
