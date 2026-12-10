@@ -446,7 +446,26 @@
     });
   }
 
+  function hasFiles(e) { var t = e.dataTransfer && e.dataTransfer.types; return !!t && Array.prototype.indexOf.call(t, "Files") >= 0; }
   Array.prototype.forEach.call(document.querySelectorAll("[data-tool]"), function (b) {
-    b.addEventListener("click", function () { open(b.getAttribute("data-tool")); });
+    var k = b.getAttribute("data-tool");
+    b.addEventListener("click", function () { open(k); });
+    /* 파일을 버튼 위에 끌어다 놓으면 그 도구로 바로 (2026-12-10) */
+    b.addEventListener("dragover", function (e) { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = "copy"; b.classList.add("over"); });
+    b.addEventListener("dragleave", function () { b.classList.remove("over"); });
+    b.addEventListener("drop", function (e) {
+      if (!hasFiles(e)) return;
+      e.preventDefault(); e.stopPropagation(); b.classList.remove("over");
+      if (cur !== k) open(k);
+      add(e.dataTransfer.files);
+      var p = pane(); if (p && p.scrollIntoView) p.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    });
+  });
+  /* 엉뚱한 곳에 파일을 놓으면 브라우저가 그 파일을 열어 버려 화면이 사라진다 → 막고 안내 */
+  document.addEventListener("dragover", function (e) { if (hasFiles(e) && !e.defaultPrevented) { e.preventDefault(); e.dataTransfer.dropEffect = "none"; } });
+  document.addEventListener("drop", function (e) {
+    if (!hasFiles(e) || e.defaultPrevented) return;
+    e.preventDefault();
+    toast("문서 도구의 버튼(PDF 합치기 등) 위에 놓아 주세요");
   });
 })();

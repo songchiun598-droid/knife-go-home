@@ -83,6 +83,8 @@ h1{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
 /* 홈 */
 .hello{margin:18px 0 4px;font-size:20px;font-weight:700;letter-spacing:-.01em}
 .hello-sub{font-size:13px;color:var(--ink-soft)}
+.hellorow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+#homeEditBtn2{font-size:12.5px}
 .homegrid{display:grid;gap:12px;margin-top:14px}
 .homecol{display:flex;flex-direction:column;gap:12px;min-width:0}
 .card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:14px}
@@ -98,6 +100,33 @@ h1{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
 .donechk[aria-pressed="true"] .lb{color:var(--ink-soft);text-decoration:line-through;text-decoration-color:var(--ink-faint)}
 .attnote{margin-top:10px;font-size:13px;color:var(--ink-soft);display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .attnote .chip{font-size:12px}
+.attcard .cardhead{align-items:center;margin-bottom:4px}
+.attcard .cardhead>span{font-size:16px;color:var(--ink)}
+.attcard .attnote{margin-top:4px}
+.attcard .docalert{margin:12px 0 0}
+.extragrp .extcard{margin-bottom:10px}
+.extragrp .extcard:last-child{margin-bottom:0}
+.extslot .extcard:last-child{margin-bottom:0}
+#paneExtra .extslot{display:grid;gap:14px;margin-top:12px}
+@media (min-width:960px){#paneExtra .extslot{grid-template-columns:1fr 1fr;align-items:start}#paneExtra .extcard{margin:0}}
+.ttweek td.now{background:color-mix(in srgb,var(--navy) 22%,var(--surface));color:var(--ink)}
+.homeedit{margin-top:14px;border:1.5px dashed var(--navy);border-radius:10px;padding:12px 14px;background:color-mix(in srgb,var(--navy) 6%,var(--surface));display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.homeedit .tx{flex:1;min-width:220px;font-size:13px;color:var(--ink-soft)}
+.homeedit .tx b{display:block;font-size:15px;color:var(--navy)}
+.homeedit .hidden{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--ink-soft)}
+.homeedit .hidden:empty{display:none}
+.homeedit .act{display:flex;gap:8px}
+.homegrid.editing .homecol{min-height:90px;border:1.5px dashed var(--rule-strong);border-radius:12px;padding:8px}
+.homegrid.editing .homecol.empty::before{content:"여기에 칸을 끌어다 놓을 수 있어요";display:block;padding:28px 8px;text-align:center;font-size:12.5px;color:var(--ink-faint)}
+.homegrid.editing .hblk{outline:2px solid color-mix(in srgb,var(--navy) 35%,transparent);outline-offset:-1px}
+.hblk.dragging{opacity:.4}
+.blkbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-6px -6px 10px;padding:6px 8px;border-radius:7px;background:var(--navy);color:var(--navy-ink);font-size:13px;cursor:grab}
+.blkbar b{flex:1;min-width:0}
+.blkbar .grip{font-size:15px;opacity:.8}
+.blkbar button{border:1px solid color-mix(in srgb,var(--navy-ink) 45%,transparent);background:transparent;color:var(--navy-ink);border-radius:6px;padding:3px 9px;font-size:12px;cursor:pointer}
+.blkbar button:hover{background:color-mix(in srgb,var(--navy-ink) 15%,transparent)}
+.dropmark{height:4px;border-radius:2px;background:var(--navy);margin:-2px 0}
+.toolbtn.over{border-color:var(--navy);border-style:dashed;background:color-mix(in srgb,var(--navy) 14%,var(--surface))}
 .ttstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
 .ttstrip div{border:1px solid var(--rule);border-radius:7px;padding:6px 8px;background:var(--paper);min-width:0}
 .ttstrip .p{display:block;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-faint)}
@@ -510,6 +539,7 @@ details.adv[open] summary::before{content:"▾ "}
       <button role="tab" data-tab="sms" aria-selected="false">문자</button>
       <button role="tab" data-tab="tt" aria-selected="false">시간표</button>
       <button role="tab" data-tab="month" aria-selected="false">월말·나이스</button>
+      <button role="tab" data-tab="extra" aria-selected="false">추가 프로그램</button>
       <button role="tab" data-tab="set" aria-selected="false">설정</button>
     </div>
   </header>
@@ -555,7 +585,7 @@ details.adv[open] summary::before{content:"▾ "}
   <!-- 홈 -->
   <section id="paneHome">
     <div class="hello" id="hello">안녕하세요, 선생님</div>
-    <div class="hello-sub" id="helloSub">—</div>
+    <div class="hellorow"><div class="hello-sub" id="helloSub">—</div><button type="button" class="linkbtn" id="homeEditBtn2">✎ 배치 바꾸기</button></div>
     <div class="callout" id="homeSync" hidden>
       <span class="ic" aria-hidden="true">☁️</span>
       <div class="tx"><b>폰·PC에서 같이 쓰기</b>구글 계정을 연결하면 어느 기기에서나 같은 기록을 봅니다. 지금은 이 기기에만 저장돼요.</div>
@@ -564,22 +594,28 @@ details.adv[open] summary::before{content:"▾ "}
         <button class="later" id="homeSyncLater" type="button">나중에</button>
       </div>
     </div>
-    <div class="homegrid">
-      <div class="homecol">
-        <div class="card attcard" id="homeAttCard">
-          <div class="attmain">
-            <button class="donechk" id="homeDone" type="button" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="lb">오늘 출결 입력</span><span class="when" id="homeDoneWhen"></span></button>
-            <button class="btn primary sm" id="goDay" type="button">출결 입력하기</button>
-          </div>
+    <div class="homeedit" id="homeEditBar" hidden>
+      <div class="tx"><b>배치 바꾸기</b><span id="homeEditHint">칸을 끌어서 옮기거나 버튼으로 옮기세요.</span></div>
+      <div class="hidden" id="homeHiddenList"></div>
+      <div class="act"><button class="btn sm" id="homeLayReset" type="button">처음대로</button><button class="btn primary sm" id="homeEditDone" type="button">다 했어요</button></div>
+    </div>
+    <div class="homegrid" id="homeGrid">
+      <div class="homecol" data-col="L"></div>
+      <div class="homecol" data-col="R"></div>
+    </div>
+    <div id="homeBlocks" hidden>
+        <div class="card hblk attcard" id="homeAttCard" data-blk="att">
+          <div class="cardhead"><span>출결</span><button class="btn primary sm" id="goDay" type="button">출결 입력하기</button></div>
           <div class="attnote" id="homeNote"></div>
+          <div class="docalert" id="homeDoc" hidden></div>
         </div>
-        <div class="docalert" id="homeDoc" hidden></div>
-        <div class="card">
+        <div class="card hblk" id="homeTTCard" data-blk="tt">
           <div class="cardhead"><span>시간표</span><button class="linkbtn" id="homeGoTT" type="button">고치기</button></div>
           <div id="homeTT"></div>
         </div>
-      </div>
-      <div class="homecol">
+        <div class="card hblk extragrp" id="homeExtra" data-blk="extra">
+          <div class="cardhead"><span>추가 프로그램</span><button class="linkbtn" id="homeGoExtra" type="button">추가 프로그램 탭으로</button></div>
+          <div class="extslot" id="homeExtraSlot">
         <div class="card extcard" id="extCard">
           <div class="exthero"><span class="ic" aria-hidden="true">⚡</span><div><b>나이스에 출결을 자동으로 입력해 드려요!</b><span>여기 적은 출결을 나이스 일일출결관리에 한 번에 채워 줘요</span></div></div>
           <ul class="extpts">
@@ -606,8 +642,10 @@ details.adv[open] summary::before{content:"▾ "}
             <a class="btn sm setukGo" href="setuk.html" download="세특작성도우미.html" data-act="dl">내려받기</a>
           </div>
         </div>
-        <div class="card" id="toolsCard">
-          <div class="cardhead"><span>문서 도구</span><span class="sub">파일은 이 컴퓨터 안에서만 처리돼요 (어디에도 올라가지 않음)</span></div>
+          </div>
+        </div>
+        <div class="card hblk" id="toolsCard" data-blk="tools">
+          <div class="cardhead"><span>문서 도구</span><span class="sub">버튼을 누르거나, 파일을 버튼 위에 끌어다 놓으세요 · 파일은 이 컴퓨터 안에서만 처리돼요</span></div>
           <div class="toolbtns">
             <button type="button" class="toolbtn" data-tool="merge"><b>PDF 합치기</b><span>여러 PDF·사진을 한 파일로</span></button>
             <button type="button" class="toolbtn" data-tool="hwp"><b>한글 → PDF</b><span>hwp·hwpx를 PDF로</span></button>
@@ -616,9 +654,15 @@ details.adv[open] summary::before{content:"▾ "}
           </div>
           <div id="toolPane" hidden></div>
         </div>
-      </div>
     </div>
-    <div class="foot"><button type="button" class="fbLink">의견 보내기</button><button type="button" class="newsLink">새 소식</button><button type="button" class="extGuide">확장 프로그램 설명서</button></div>
+    <div class="foot"><button type="button" id="homeEditBtn">✎ 홈 배치 바꾸기</button><button type="button" class="fbLink">의견 보내기</button><button type="button" class="newsLink">새 소식</button><button type="button" class="extGuide">확장 프로그램 설명서</button></div>
+  </section>
+
+  <!-- 추가 프로그램 -->
+  <section id="paneExtra" hidden>
+    <p class="hint" style="margin-top:16px">칼퇴쌤과 함께 쓰는 프로그램이에요. <b>PC 크롬</b>에서 써 주세요.</p>
+    <p class="hint" id="extraMobile" hidden>📱 폰에서는 쓸 수 없어요. PC에서 칼퇴쌤을 열어 주세요.</p>
+    <div class="extslot" id="extraSlot"></div>
   </section>
 
   <!-- 시간표 -->
@@ -1585,9 +1629,11 @@ $("btnDel").addEventListener("click",function(){
 
 /* ---------- 탭 · 날짜 ---------- */
 /* 위쪽 메뉴: 쓸 메뉴와 순서 (cfg.tabs = 보이는 메뉴를 순서대로, 설정은 항상 끝) */
-var TAB_ALL=["home","day","sms","tt","month"];
-var TAB_NAME={home:"홈",day:"출결·서류",sms:"문자",tt:"시간표",month:"월말·나이스"};
-var TAB_DEF={pc:["home","day","sms","tt","month"],m:["day","sms","tt"]};
+var TAB_ALL=["home","day","sms","tt","month","extra"];
+var TAB_NAME={home:"홈",day:"출결·서류",sms:"문자",tt:"시간표",month:"월말·나이스",extra:"추가 프로그램"};
+var TAB_DEF={pc:["home","day","sms","tt","month","extra"],m:["day","sms","tt"]};
+/* 새로 생긴 메뉴: 이미 메뉴를 고친 사람에게도 기본으로 보이게 (2026-12-10 추가 프로그램) */
+var TAB_NEW=["extra"];
 var IS_MOBILE=window.matchMedia("(max-width:760px)").matches||IS_TOUCH_PHONE();
 function IS_TOUCH_PHONE(){return /Android.+Mobile|iPhone|iPod/i.test(navigator.userAgent)}
 var tabDev=IS_MOBILE?"m":"pc"; // 설정 화면에서 고치는 대상
@@ -1597,7 +1643,10 @@ function tabOrder(dev){ // [{k,on}] 전체 순서
   var ks=tabKeys(dev),v=Array.isArray(state.cfg[ks[0]])?state.cfg[ks[0]].filter(function(k){return TAB_ALL.indexOf(k)>=0}):null;
   var off;
   if(!v||!v.length){v=TAB_DEF[dev].slice();off=TAB_ALL.filter(function(k){return v.indexOf(k)<0})}
-  else off=Array.isArray(state.cfg[ks[1]])?state.cfg[ks[1]]:[];
+  else{
+    off=Array.isArray(state.cfg[ks[1]])?state.cfg[ks[1]]:[];
+    TAB_NEW.forEach(function(k){if(TAB_DEF[dev].indexOf(k)>=0&&v.indexOf(k)<0&&off.indexOf(k)<0)v=v.concat([k])});
+  }
   var seq=v.concat(off.filter(function(k){return TAB_ALL.indexOf(k)>=0&&v.indexOf(k)<0}));
   TAB_ALL.forEach(function(k){if(seq.indexOf(k)<0)seq.push(k)});
   return seq.map(function(k){return {k:k,on:v.indexOf(k)>=0}});
@@ -1698,6 +1747,8 @@ function switchTab(t){
   if(start)renderStart();
   $("paneHome").hidden=t!=="home"||start;
   $("paneTT").hidden=t!=="tt";
+  $("paneExtra").hidden=t!=="extra";
+  if(t==="extra")renderExtraPane();
   $("paneDay").hidden=t!=="day"||start;
   $("paneDoc").hidden=t!=="doc";
   $("paneSms").hidden=t!=="sms";
@@ -2089,12 +2140,12 @@ function renderHome(){
   renderHomeSync();
   var list=[];
   state.roster.forEach(function(s){var e=state.entries[key(d,s.no)];if(e&&e.type&&e.type!=="출석")list.push(e)});
-  // 오늘 출결: 입력 끝 체크 + 특이사항 작게
-  renderDoneBtn($("homeDone"),$("homeDoneWhen"),d);
+  layoutHome();
+  // 출결: 오늘 특이사항 + 서류 안 낸 학생
   var hn=$("homeNote");
   if(!state.roster.length)hn.innerHTML='설정에서 학생 명단을 먼저 넣어주세요.';
   else if(!list.length)hn.innerHTML='<span>오늘 특이사항 없음 (전원 출석)</span>';
-  else hn.innerHTML='<span>특이사항</span>'+list.map(function(e){
+  else hn.innerHTML='<span>오늘</span>'+list.map(function(e){
     var pl=fmtPeriods(e.periods);
     return '<span class="chip '+e.type+'">'+esc(e.name)+' '+e.type+(pl?' '+esc(pl):'')+'</span>'}).join("");
   // 서류 미제출
@@ -2105,26 +2156,17 @@ function renderHome(){
       return '<div class="dal"><div class="who"><b>'+esc(e.name)+'</b><span>'+esc(e.date.slice(5))+'('+wd(e.date)+') '+esc(e.type)+'·'+esc(e.reason)+'</span></div></div>'}).join("")+
       (pend.length>3?'<p class="hint">…외 '+(pend.length-3)+'명은 서류 탭에서</p>':'');
   }else{hd.hidden=true;hd.innerHTML=""}
-  // 시간표: 오늘 한 줄 + (넓은 화면) 이번 주 표
+  // 시간표: 이번 주 표만 (오늘 요일·지금 교시 표시)
   var tt=$("homeTT"),col=dow-1,np=periodCount(),has=Object.keys(state.timetable||{}).length>0,h="";
   if(!has)h='<div class="empty">시간표 탭에서 시간표를 넣으면 여기에 보입니다.</div>';
   else{
     var cur=curPeriod();
-    if(col<0||col>4)h='<div class="hint" style="margin:0 0 4px">주말입니다. 푹 쉬세요.</div>';
-    else{
-      var cells=[];
-      for(var p=1;p<=np;p++){var v=(state.timetable[col+"-"+p]||"").trim(),r=ttRoom(col,p);
-        cells.push('<div'+(p===cur?' class="now"':'')+'><span class="p">'+p+'교시</span><span class="s">'+(v?esc(v):'—')+'</span>'+(r?'<span class="r">'+esc(r)+'</span>':'')+'</div>')}
-      h='<div class="ttstrip">'+cells.join("")+'</div>';
-    }
-    if(window.matchMedia("(min-width:960px)").matches){
-      h+='<table class="ttweek"><tr><th class="p"></th>'+DAYS.map(function(x,i){return '<th'+(i===col?' class="today"':'')+'>'+x+'</th>'}).join("")+'</tr>';
-      for(var q=1;q<=np;q++){h+='<tr><th class="p">'+q+'</th>';
-        for(var i=0;i<5;i++){var sv=state.timetable[i+"-"+q]||"",rv=ttRoom(i,q);
-          h+='<td'+(i===col?' class="today"':'')+' title="'+esc(sv+(rv?" · "+rv:""))+'">'+esc(sv)+(rv?'<span class="r">'+esc(rv)+'</span>':'')+'</td>'}
-        h+='</tr>'}
-      h+='</table>';
-    }
+    h='<table class="ttweek"><tr><th class="p"></th>'+DAYS.map(function(x,i){return '<th'+(i===col?' class="today"':'')+'>'+x+'</th>'}).join("")+'</tr>';
+    for(var q=1;q<=np;q++){h+='<tr><th class="p">'+q+'</th>';
+      for(var i=0;i<5;i++){var sv=state.timetable[i+"-"+q]||"",rv=ttRoom(i,q),cl=i===col?(q===cur?"today now":"today"):"";
+        h+='<td'+(cl?' class="'+cl+'"':'')+' title="'+esc(sv+(rv?" · "+rv:""))+'">'+esc(sv)+(rv?'<span class="r">'+esc(rv)+'</span>':'')+'</td>'}
+      h+='</tr>'}
+    h+='</table>';
   }
   tt.innerHTML=h;
 }
@@ -2149,6 +2191,102 @@ function renderDoneBtn(btn,whenEl,d){
   };
 }
 $("homeGoTT").addEventListener("click",function(){switchTab("tt")});
+$("homeGoExtra").addEventListener("click",function(){switchTab("extra")});
+
+/* ---------- 홈 배치 (선생님이 직접: 끌어서 옮기기 · 버튼 · 숨기기) ----------
+   cfg.homeLay(PC) / cfg.homeLayM(폰) = {L:[..], R:[..], off:[..]} — 구글 드라이브로 같이 저장 */
+var HBLK={att:"출결",tt:"시간표",extra:"추가 프로그램",tools:"문서 도구"};
+var HLAY_DEF={L:["att","tt"],R:["extra","tools"],off:[]};
+var homeEditing=false;
+function hblkOk(k){return !(IS_MOBILE&&k==="extra")}
+function homeLay(){
+  var c=state.cfg[IS_MOBILE?"homeLayM":"homeLay"],L,R,off;
+  if(c&&Array.isArray(c.L)){L=c.L.slice();R=(c.R||[]).slice();off=(c.off||[]).slice()}
+  else{L=HLAY_DEF.L.slice();R=HLAY_DEF.R.slice();off=[]}
+  var seen={};
+  function f(a){return a.filter(function(k){if(!HBLK[k]||seen[k])return false;seen[k]=1;return true})}
+  L=f(L);R=f(R);off=f(off);
+  Object.keys(HBLK).forEach(function(k){if(!seen[k]){(HLAY_DEF.R.indexOf(k)>=0?R:L).push(k)}});
+  if(IS_MOBILE){L=L.concat(R);R=[]}
+  return {L:L,R:R,off:off};
+}
+function saveHomeLay(l){state.cfg[IS_MOBILE?"homeLayM":"homeLay"]=l;save();layoutHome()}
+function layoutHome(){
+  var l=homeLay(),grid=$("homeGrid"),cols={L:grid.querySelector('[data-col="L"]'),R:grid.querySelector('[data-col="R"]')},park=$("homeBlocks");
+  ["L","R"].forEach(function(c){l[c].forEach(function(k){var el=document.querySelector('.hblk[data-blk="'+k+'"]');if(!el)return;
+    if(!hblkOk(k)){park.appendChild(el);return}
+    cols[c].appendChild(el);el.hidden=false;hblkBar(el,k,c,l)})});
+  l.off.forEach(function(k){var el=document.querySelector('.hblk[data-blk="'+k+'"]');if(el)park.appendChild(el)});
+  if(!document.querySelector("#paneExtra:not([hidden])"))$("homeExtraSlot").append($("extCard"),$("setukCard"));
+  grid.classList.toggle("editing",homeEditing);
+  cols.R.hidden=IS_MOBILE;
+  cols.R.classList.toggle("empty",!l.R.length);cols.L.classList.toggle("empty",!l.L.length);
+  $("homeEditBar").hidden=!homeEditing;
+  if(homeEditing){
+    $("homeEditHint").textContent=IS_MOBILE?"▲▼ 버튼으로 순서를 바꾸고, 안 쓰는 칸은 숨기세요.":"칸의 맨 위 막대를 잡고 끌어서 옮기거나, 버튼으로 옮기세요. 안 쓰는 칸은 숨길 수 있어요.";
+    var hl=$("homeHiddenList");
+    hl.innerHTML=l.off.filter(hblkOk).length?'<span>숨긴 칸:</span>'+l.off.filter(hblkOk).map(function(k){return '<button type="button" class="btn sm" data-show="'+k+'">'+HBLK[k]+' 다시 보이기</button>'}).join(""):"";
+  }
+}
+function hblkBar(el,k,c,l){
+  var bar=el.querySelector(".blkbar");if(bar)bar.remove();
+  el.draggable=homeEditing&&!IS_MOBILE;
+  if(!homeEditing)return;
+  bar=document.createElement("div");bar.className="blkbar";
+  bar.innerHTML='<span class="grip" aria-hidden="true">⠿</span><b>'+HBLK[k]+'</b>'+
+    (IS_MOBILE?'':'<button type="button" data-mv="side">'+(c==="L"?"오른쪽으로 ▶":"◀ 왼쪽으로")+'</button>')+
+    '<button type="button" data-mv="up" aria-label="'+HBLK[k]+' 위로">▲</button><button type="button" data-mv="down" aria-label="'+HBLK[k]+' 아래로">▼</button>'+
+    '<button type="button" data-mv="hide">숨기기</button>';
+  el.insertBefore(bar,el.firstChild);
+  bar.addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    var L=homeLay(),arr=L[c],i=arr.indexOf(k),m=b.getAttribute("data-mv");
+    if(m==="up"&&i>0){arr.splice(i,1);arr.splice(i-1,0,k)}
+    else if(m==="down"&&i<arr.length-1){arr.splice(i,1);arr.splice(i+1,0,k)}
+    else if(m==="side"){arr.splice(i,1);L[c==="L"?"R":"L"].push(k)}
+    else if(m==="hide"){arr.splice(i,1);L.off.push(k);toast(HBLK[k]+" 칸을 숨겼어요. 위쪽에서 다시 보이게 할 수 있어요")}
+    else return;
+    saveHomeLay(L);
+  });
+}
+/* 끌어서 옮기기 (PC) */
+var hDrag=null;
+$("homeGrid").addEventListener("dragstart",function(e){
+  var el=homeEditing&&e.target.closest&&e.target.closest(".hblk");if(!el)return;
+  hDrag=el.getAttribute("data-blk");el.classList.add("dragging");
+  e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/x-hblk",hDrag)}catch(x){}
+});
+$("homeGrid").addEventListener("dragend",function(){hDrag=null;Array.prototype.forEach.call(document.querySelectorAll(".hblk.dragging"),function(x){x.classList.remove("dragging")});hDropMark(null)});
+function hDropPos(e){
+  var col=e.target.closest&&e.target.closest(".homecol");if(!col)return null;
+  var kids=Array.prototype.filter.call(col.children,function(x){return x.classList.contains("hblk")&&x.getAttribute("data-blk")!==hDrag}),before=null;
+  for(var i=0;i<kids.length;i++){var r=kids[i].getBoundingClientRect();if(e.clientY<r.top+r.height/2){before=kids[i];break}}
+  return {col:col,before:before};
+}
+var hMark=document.createElement("div");hMark.className="dropmark";
+function hDropMark(p){if(!p){hMark.remove();return}p.col.insertBefore(hMark,p.before)}
+$("homeGrid").addEventListener("dragover",function(e){if(!hDrag)return;var p=hDropPos(e);if(!p)return;e.preventDefault();e.dataTransfer.dropEffect="move";hDropMark(p)});
+$("homeGrid").addEventListener("drop",function(e){
+  if(!hDrag)return;var p=hDropPos(e);if(!p)return;e.preventDefault();
+  var L=homeLay(),c=p.col.getAttribute("data-col");
+  ["L","R"].forEach(function(x){var i=L[x].indexOf(hDrag);if(i>=0)L[x].splice(i,1)});
+  var bk=p.before&&p.before.getAttribute("data-blk"),j=bk?L[c].indexOf(bk):-1;
+  if(j<0)L[c].push(hDrag);else L[c].splice(j,0,hDrag);
+  hDrag=null;hDropMark(null);saveHomeLay(L);
+});
+function homeEditToggle(){homeEditing=!homeEditing;layoutHome();if(homeEditing)$("homeEditBar").scrollIntoView({block:"nearest",behavior:"smooth"})}
+$("homeEditBtn").addEventListener("click",homeEditToggle);$("homeEditBtn2").addEventListener("click",homeEditToggle);
+$("homeEditDone").addEventListener("click",function(){homeEditing=false;layoutHome();toast("홈 배치를 저장했어요")});
+$("homeLayReset").addEventListener("click",function(){delete state.cfg[IS_MOBILE?"homeLayM":"homeLay"];save();layoutHome();toast("처음 배치로 돌렸어요")});
+$("homeHiddenList").addEventListener("click",function(e){
+  var b=e.target.closest("[data-show]");if(!b)return;var k=b.getAttribute("data-show"),L=homeLay();
+  L.off=L.off.filter(function(x){return x!==k});(HLAY_DEF.R.indexOf(k)>=0&&!IS_MOBILE?L.R:L.L).push(k);saveHomeLay(L);
+});
+/* 추가 프로그램 탭: 홈의 두 카드를 그대로 옮겨 와서 보여 준다 */
+function renderExtraPane(){
+  $("extraMobile").hidden=!IS_MOBILE;
+  $("extraSlot").append($("extCard"),$("setukCard"));
+}
 $("goDay").addEventListener("click",function(){$("theDate").value=iso(new Date());switchTab("day");renderDay()});
 
 /* ---------- 시간표 ---------- */
@@ -2302,6 +2440,12 @@ $("fbSend").addEventListener("click",function(){
 });
 /* 새 기능을 올릴 때마다 맨 위에 한 덩어리 추가 (날짜가 버전 역할) */
 var NEWS=[
+  {d:"2026-12-10 오후",items:[
+    "<b>홈 배치를 직접 바꿀 수 있어요.</b> 홈 오른쪽 위 <b>✎ 배치 바꾸기</b>를 누르고, 칸을 끌어서 옮기거나 버튼으로 옮기세요. 안 쓰는 칸은 숨길 수 있어요.",
+    "홈이 <b>출결 · 시간표 · 추가 프로그램 · 문서 도구</b> 네 칸으로 정리됐어요. <b>서류 안 낸 학생</b>은 출결 칸 안에 보이고, 시간표는 <b>이번 주 표</b>만 보여요.",
+    "메뉴에 <b>추가 프로그램</b> 탭이 생겼어요. 나이스 출결 자동 입력과 세특 초안 도우미가 들어 있어요.",
+    "문서 도구는 이제 <b>파일을 버튼 위에 끌어다 놓아도</b> 돼요. 예: 한글 파일을 [한글 → PDF] 위에 놓으면 바로 그 도구로 열려요."
+  ]},
   {d:"2026-12-10",items:[
     "홈에 <b>세특 작성 도우미</b>가 생겼어요 (PC). 성취기준과 수준을 고르면 AI(구글 Gemini)가 과목 세특 초안을 써 줘요. <b>[바로 열기]</b>는 항상 최신 버전이에요. 처음 쓸 때 안내에 동의해야 해요.",
     "AI 초안은 꼭 확인·수정한 뒤 학생부에 적어 주세요. 학생 이름은 보내지 않지만, 학생을 알아볼 수 있는 내용은 넣지 마세요.",
@@ -2909,6 +3053,6 @@ function afterConsent(fn){if(hasConsent())fn();else consentWait.push(fn)}
 })();
 </script>
 
-<script src="tools.js?v=20261207"></script>
+<script src="tools.js?v=20261210"></script>
 </body>
 </html>
