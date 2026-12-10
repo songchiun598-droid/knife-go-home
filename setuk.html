@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>세특 작성 도우미 v4.6</title>
+<title>세특 작성 도우미 v4.7</title>
 <style>
 :root{
   --paper:#F6F7F5; --card:#FFFFFF; --ink:#1B2320; --ink-2:#5D6B65;
@@ -231,6 +231,7 @@ td.needck{background:#FFF6DB!important;box-shadow:inset 4px 0 0 #E0A800}
 #nextbar button{background:#fff;color:#1F5546;border:0;border-radius:9px;padding:7px 14px;font-weight:700;cursor:pointer;white-space:nowrap}
 #nextbar .x{background:transparent;color:#fff;padding:4px 8px;font-weight:400;opacity:.7}
 #nextbar.off{display:none}
+body{padding-bottom:90px}
 .chkb{display:inline-block;margin-left:5px;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:9px;border:1px solid #BFD8CB;background:#E7F0EC;color:#2D6A4F}
 .chkb.fx{background:#EEF2F8;border-color:#C5D0E6;color:#3B5A94}
 .chkb.rg{background:#FFF4DF;border-color:#EBCF9C;color:#8A5A00}
@@ -335,7 +336,7 @@ button.sech{width:100%;text-align:left;font:inherit;cursor:pointer}
 <header class="top">
   <h1>세특 작성 도우미</h1>
   <span class="sub">단원·영역 · 성취수준 · 관찰특성으로 과목별 세부능력 및 특기사항 초안을 만듭니다</span>
-  <span class="ver">v4.6</span>
+  <span class="ver">v4.7</span>
   <span style="margin-left:auto;display:flex;gap:7px">
     <button onclick="runDemo()">샘플로 먼저 보기</button>
     <button class="tiny" onclick="clearDemo()">비우고 새로 시작</button>
@@ -637,7 +638,7 @@ button.sech{width:100%;text-align:left;font:inherit;cursor:pointer}
 
 <footer class="made">
   <div>
-    <b>세특 작성 도우미 v4.6</b> · <a href="#guide" onclick="openGuide();return false">이용 안내</a><br>
+    <b>세특 작성 도우미 v4.7</b> · <a href="#guide" onclick="openGuide();return false">이용 안내</a><br>
     <span>이 도구가 만든 문장은 초안입니다. 사실과 맞는지, 학생을 제대로 담았는지는 교사가 확인한 뒤 입력하세요.
     학교생활기록부 기재요령에 어긋나는 내용이 섞이지 않았는지도 반드시 검토해 주세요.</span>
   </div>
@@ -2337,7 +2338,7 @@ async function genOne(s){
     const cells=cellsOf(res);
     const lines=Object.keys(bad).map(k=>{
       const c=cells.find(x=>x.key===k);
-      const rs=Array.from(new Set(bad[k].map(f=>f.id+" "+f.reason+(f.part?"("+f.part+")":""))));
+      const rs=Array.from(new Set(bad[k].map(f=>f.id+" "+f.reason+(f.part?"("+ckSafePart(f)+")":""))));
       return "- 칸: "+c.label+"\n  이전 문구: "+c.text+"\n  사유: "+rs.join(", ");
     }).join("\n");
     const prev=JSON.stringify({subject:res.subject,units:res.units.map(u=>({name:u.name,text:u.text})),check:res.check});
@@ -2394,6 +2395,8 @@ const CK={
     ["서술형",["했다","합니다","하였음","했음"]]
   ]
 };
+/* 다시 요청할 때 학생 이름이 나가지 않도록 가린다 */
+const ckSafePart=f=>/이름/.test(f.reason||"")?"(이름)":f.part;
 const ckNorm=t=>String(t||"").replace(/\s+/g,"");
 const ckSentences=t=>String(t||"").split(/\.(?=\s|$)/).map(x=>x.trim()).filter(Boolean);
 function ckFix(text){
@@ -2443,6 +2446,7 @@ function ckCell(text,o){
       }
     }
     if(/(^|\s)봄$/.test(se))add("R6","재생성","해 봄 꼴로 끝남",se.slice(-12));
+    if(/[^\s을를은는이가도만와과로게서]\s(함|됨)$/.test(se))add("R5","재생성","끝말을 띄어 씀(예: 확인 함 → 확인함)",se.slice(-8));
     const m=se.match(/(아|어|여|해|와|워|써|봐)\s?보(임|았음)/);
     if(m)add("R6","재생성","해 보임 꼴 사용",m[0]);
     if(se.length>70)add("W2","경고","한 문장이 70자를 넘음("+se.length+"자)",se.slice(0,16)+"…");
@@ -2660,6 +2664,7 @@ function dupFind(items,onlyB){
   }
   return out;
 }
+const dupWa=i=>{const t=dupWho(i),c=t.charCodeAt(t.length-1);return t+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?"과":"와");};
 const dupWho=i=>students[i].no+"번"+(students[i].name?" "+students[i].name:"");
 
 function ckCellsOf(r){return [{key:"subject",label:"과목 문구",text:r.subject}].concat(r.units.map((u,i)=>({key:"u"+i,label:u.name,text:u.text})));}
@@ -2667,7 +2672,7 @@ function ckSetCell(r,key,t){if(key==="subject")r.subject=t;else r.units[+key.sli
 function ckCtx(s){
   const ulG=units.filter(x=>x.name.trim()),tg=calcTarget();
   return {T:tg.T,tot:totLim(),level:s.level,no:s.no,name:s.name,
-    crit:ulG.map(u=>String(u.crit||"")+" "+u.name).join(" ")+" "+($("subj").value||""),used:collectUsed(s)};
+    crit:ulG.map(u=>String(u.crit||"")+" "+u.name).join(" ")+" "+($("subj").value||""),used:[]};   /* 학생 간 겹침은 R14로만 본다 */
 }
 function ckWarnList(res,list,regenN){
   const lab=k=>(ckCellsOf(res).find(c=>c.key===k)||{}).label||"";
@@ -2688,8 +2693,8 @@ async function dupRegen(B,pairs,rv,touched){
     const c=cells.find(x=>x.key===k),o=by[k];
     const sents=Array.from(new Set(o.d.map(p=>p.b.text))),ov=Array.from(new Set(o.d.map(p=>p.overlap).filter(Boolean)));
     const rs=[];
-    if(o.d.length)rs.push("R14 다른 학생과 중복(유사도 "+Math.max.apply(null,o.d.map(p=>p.sim||0)).toFixed(2)+", "+Array.from(new Set(o.d.map(p=>dupWho(p.a.si)))).join(", ")+")");
-    o.r.forEach(f=>rs.push(f.id+" "+f.reason+(f.part?"("+f.part+")":"")));
+    if(o.d.length)rs.push("R14 다른 학생과 중복(유사도 "+Math.max.apply(null,o.d.map(p=>p.sim||0)).toFixed(2)+", "+Array.from(new Set(o.d.map(p=>students[p.a.si].no+"번"))).join(", ")+")");
+    o.r.forEach(f=>rs.push(f.id+" "+f.reason+(f.part?"("+ckSafePart(f)+")":"")));
     return "- 칸: "+c.label+"\n  이전 문구: "+c.text+(sents.length?"\n  겹친 문장: "+sents.join(" / "):"")+(ov.length?"\n  겹친 표현: "+ov.join(" / "):"")+"\n  사유: "+Array.from(new Set(rs)).join(", ");
   }).join("\n");
   const taken=Array.from(new Set(pairs.map(p=>p.overlap||p.a.text).concat(collectUsed(B)))).slice(0,30);
@@ -2751,7 +2756,7 @@ async function dupPass(){
     fin.forEach(p=>{
       const k=p.b.key+"|"+p.a.si;if(seen.has(k))return;seen.add(k);
       c.warns.push({key:p.b.key,cell:p.b.label,grade:"경고",id:"R14",
-        reason:"중복 "+(attempts?"재생성 "+attempts+"회 뒤에도 남음":(why||"남음"))+": '"+(p.overlap||p.a.text)+"' ("+dupWho(p.a.si)+"와 겹침)",part:""});
+        reason:"중복 "+(attempts?"재생성 "+attempts+"회 뒤에도 남음":(why||"남음"))+": '"+(p.overlap||p.a.text)+"' ("+dupWa(p.a.si)+" 겹침)",part:""});
     });
     if(attempts||fin.length)addLog(fin.length?"w":"i",B.no+"번 중복 검사 결과 · "+(fin.length?"남음 "+seen.size+"건":"해결")+(attempts?" · 재생성 "+attempts+"회":""));
     renderResults();
@@ -2764,7 +2769,7 @@ async function dupPass(){
   });
   Object.keys(w6).forEach(k=>{const p=w6[k];
     ckEnsure(students[p.b.si].result).warns.push({key:p.b.key,cell:p.b.label,grade:"경고",id:"W6",
-      reason:"다른 학생과 문장이 비슷함(유사도 "+p.sim.toFixed(2)+"): "+dupWho(p.a.si)+"와 비교",part:p.overlap||""});});
+      reason:"다른 학생과 문장이 비슷함(유사도 "+p.sim.toFixed(2)+"): "+dupWa(p.a.si)+" 비교",part:p.overlap||""});});
   /* 경고(W7) : 한 학생 안의 같은 서술어 */
   let w7n=0;
   live.forEach(i=>{
@@ -2824,6 +2829,9 @@ function dupSelfTest(){
   ok("R5 만듦함 오류",r5("도구를 만듦함."));
   ok("R5 점검함 통과",!r5("공구 상태를 점검함."));
   ok("R5 임함 통과",!r5("실습에 임함."));
+  ok("R5 띄어 쓴 '확인 함' 오류",r5("경로를 확인 함."));
+  ok("R5 '참여함' 통과",!r5("수업에 참여함."));
+  ok("R5 '발표를 함' 통과",!r5("모둠 앞에서 발표를 함."));
   return {pass:res.filter(x=>x.pass).length,total:res.length,fail:res.filter(x=>!x.pass).map(x=>x.name),all:res};
 }
 
@@ -2837,8 +2845,8 @@ function easyW(w){
   if(id==="W5"){const m=/남음: (R\d+) (.*)$/.exec(r);if(m){id=m[1];r=m[2];}}
   const q=p?" '"+p+"'":"";
   if(id==="R6")return "'~해 봄'으로 끝남. '~함'으로 고쳐 주세요. (색칠한 부분)";
-  if(id==="R14"){const m=/\((.+?)와 겹침\)/.exec(r);return (m?m[1]+" 학생과":"다른 학생과")+" 같은 표현이 겹침."+q;}
-  if(id==="W6"){const m=/: (.+?)와 비교/.exec(r);return (m?m[1]+" 학생과":"다른 학생과")+" 문장이 거의 같음.";}
+  if(id==="R14"){const m=/\((.+?)[와과] 겹침\)/.exec(r);return (m?m[1]+" 학생과":"다른 학생과")+" 같은 표현이 겹침."+q;}
+  if(id==="W6"){const m=/: (.+?)[와과] 비교/.exec(r);return (m?m[1]+" 학생과":"다른 학생과")+" 문장이 거의 같음.";}
   if(id==="W7")return "문장 끝말을 같게 두 번 씀."+q;
   if(id==="W4")return "두 칸이 같은 말로 시작함.";
   if(id==="W2")return "문장이 너무 김. 나누어 주세요.";
@@ -2877,7 +2885,7 @@ function renderFixBox(){
   let h;
   if(!must.length&&!ref.length)h='<div class="big ok">✅ 모두 통과했습니다 <button onclick="recheckAll()">다시 검사</button></div>';
   else h='<div class="big '+(must.length?"no":"ok")+'">'+(must.length?"🔴 고칠 곳 "+must.length+"곳":"✅ 꼭 고칠 곳은 없음")+(ref.length?" · 🟡 참고 "+ref.length+"곳":"")+' <button onclick="recheckAll()">다시 검사</button></div>'+
-    '<div class="lg">항목을 누르면 그 칸으로 이동합니다. 칸을 더블클릭해 고치고 Enter를 누르면 자동으로 다시 검사합니다. 빨간 칸은 꼭 고칠 곳, 노란 칸은 참고입니다.</div>'+
+    '<div class="lg">항목을 누르면 그 칸으로 이동합니다. 칸을 더블클릭해 고치고 Enter를 누르면 반 전체를 자동으로 다시 검사합니다. 빨간 칸은 꼭 고칠 곳, 노란 칸은 참고입니다.</div>'+
     must.map(x=>item(x,"")).join("")+ref.map(x=>item(x,"ref")).join("");
   el.innerHTML=h;
   const cb=$("chkbox");
@@ -2894,8 +2902,8 @@ function ckFreshWarns(s,si,keepW1){
   const seen={};
   dupFind(dupItems(),si).forEach(p=>{
     const k=p.verdict+"|"+p.b.key+"|"+p.a.si;if(seen[k])return;seen[k]=1;
-    if(p.verdict==="중복")w.push({key:p.b.key,cell:p.b.label,grade:"경고",id:"R14",reason:"다른 학생과 중복: '"+(p.overlap||p.a.text)+"' ("+dupWho(p.a.si)+"와 겹침)",part:p.overlap||""});
-    else w.push({key:p.b.key,cell:p.b.label,grade:"경고",id:"W6",reason:"다른 학생과 문장이 비슷함(유사도 "+p.sim.toFixed(2)+"): "+dupWho(p.a.si)+"와 비교",part:p.overlap||""});
+    if(p.verdict==="중복")w.push({key:p.b.key,cell:p.b.label,grade:"경고",id:"R14",reason:"다른 학생과 중복: '"+(p.overlap||p.a.text)+"' ("+dupWa(p.a.si)+" 겹침)",part:p.overlap||""});
+    else w.push({key:p.b.key,cell:p.b.label,grade:"경고",id:"W6",reason:"다른 학생과 문장이 비슷함(유사도 "+p.sim.toFixed(2)+"): "+dupWa(p.a.si)+" 비교",part:p.overlap||""});
   });
   const cnt={};
   cells.forEach(c=>ckSentences(c.text).forEach(se=>{const x=dupNorm(se).split(" ").pop();if(x)cnt[x]=(cnt[x]||0)+1;}));
@@ -2912,10 +2920,10 @@ function recheck(si,quiet){
   res.dirty=false;res.rechecked=true;
   if(!quiet)renderResults();
 }
-function recheckAll(){
+function recheckAll(quiet){
   if(RUNNING){alert("문구를 만드는 중에는 검사할 수 없습니다. 끝나거나 중단한 뒤에 눌러 주세요.");return;}
   students.forEach((s,i)=>{if(s.result)recheck(i,true);});
-  renderResults();
+  if(!quiet)renderResults();
 }
 
 function today(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
@@ -3067,7 +3075,7 @@ function warnRow(r,span){
 }
 function warnLine(r){
   const c=r&&r.chk;if(!c||!c.warns.length)return "";
-  return c.warns.map(w=>w.id+" ["+w.cell+"] "+w.reason+(w.part?" · "+w.part:"")).join(" / ");
+  return c.warns.map(w=>(isMust(w)?"[고칠 곳] ":"[참고] ")+w.cell+": "+easyW(w)).join(" / ");
 }
 function renderResults(){
   if(document.querySelector("#rbody [data-editing]"))return;   /* 고치는 중인 칸을 날리지 않는다 */
@@ -3128,7 +3136,7 @@ function editCell(td){
       else if(ent)ent.text=nt;
       else{const u=units.find(x=>String(uidOf(x))===col);s.result.units.push({name:u?u.name:"",uid:+col,text:nt});}
       s.result.edited=true;s.result.dirty=true;
-      recheck(si,true);
+      recheckAll(true);
     }
     renderResults();
   };
