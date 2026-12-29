@@ -329,6 +329,9 @@ h1{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
 .guide ol{margin:10px 0 0;padding-left:20px;font-size:13.5px;line-height:1.75;color:var(--ink-soft)}
 .guide ol li{margin-bottom:6px}
 .guide h3{margin:16px 0 0;font-size:14px}
+.guide ul.glegend{margin:8px 0 0;padding-left:4px;list-style:none;font-size:13.5px;line-height:1.7;color:var(--ink-soft)}
+.guide ul.glegend li{margin-bottom:4px}
+.guide .g-ok{color:#2E6A4E}.guide .g-warn{color:#C27A00}.guide .g-err{color:#B23A30}
 .guide code{font-family:"IBM Plex Mono",monospace;background:var(--rule);padding:1px 5px;border-radius:4px;font-size:12.5px}
 .guide .note{margin-top:12px;font-size:12.5px;line-height:1.6;color:var(--ink-faint)}
 .guide .gbtns{display:flex;gap:8px;margin-top:16px}
@@ -784,7 +787,7 @@ details.adv[open] summary::before{content:"▾ "}
       <button class="btn" id="btnPlan" type="button">입력 계획 보기</button>
       <button class="btn primary" id="btnSendExt" type="button">확장 프로그램으로 보내기</button>
     </div>
-    <p class="hint" id="extHint"><b>입력 계획 보기</b>를 누르면 날짜별로 나이스에서 고를 출결 구분, 누를 칸, 사유칸 내용을 정리해 줍니다. 나이스 화면 옆에 띄워 두고 그대로 입력하세요.<br>🛠 PC 크롬에 <b>칼퇴쌤 확장 프로그램</b>을 설치하면 나이스에 자동으로 채워 줘요. <a class="extDl" href="#">내려받기</a> · <button type="button" class="linkbtn extGuide">설치 방법</button> (설치 뒤 이 페이지를 새로고침하세요)</p>
+    <p class="hint" id="extHint"><b>입력 계획 보기</b>: 날짜별로 나이스에서 고를 출결 구분, 넣을 칸, 사유를 정리해 보여 줘요.<br>🛠 PC 크롬에 <b>칼퇴쌤 확장 프로그램</b>이 있으면 나이스에 자동으로 넣어 줘요. <a class="extDl" href="#">내려받기</a> · <button type="button" class="linkbtn extGuide">설명서</button></p>
     <div class="plan" id="planBox"></div>
   </section>
 
@@ -938,20 +941,28 @@ details.adv[open] summary::before{content:"▾ "}
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="extGuideTitle">
     <h2 id="extGuideTitle">확장 프로그램 설명서</h2>
     <p class="note" style="margin-top:6px">PC 크롬(또는 웨일·엣지)에서만 돼요. 처음 한 번만 하면 됩니다. 최신 버전: <b id="extGuideVer"></b></p>
-    <h3>처음 설치하기</h3>
+    <h3>이렇게 써요</h3>
     <ol>
-      <li>아래 <b>[내려받기]</b>를 눌러 <b>칼퇴쌤-나이스확장.zip</b> 파일을 받아요.</li>
+      <li>웹앱 <b>월말·나이스</b> 탭에서 기간을 고르고 <b>[확장 프로그램으로 보내기]</b>.</li>
+      <li>나이스에 직접 로그인 → <b>학급담임 &gt; 출결관리</b> 화면을 열면 오른쪽 아래에 <b>칼퇴쌤 출결 자동 입력</b> 창이 떠요.</li>
+      <li>창에서 <b>① 날짜</b>와 <b>② 넣을 출결</b>을 확인하고 <b>[▶ 입력하고 저장]</b>. 날짜 옮기기·[조회]·입력·[저장]까지 해 줘요. 끝날 때까지 나이스 화면은 건드리지 마세요.</li>
+      <li>끝나면 학생마다 표시가 붙어요. 확인한 뒤 <b>[출결마감]은 선생님이 직접</b> 누르세요.</li>
+    </ol>
+    <h3>끝난 뒤 표시 읽는 법</h3>
+    <ul class="glegend">
+      <li><b class="g-ok">✓</b> 들어갔어요 (저장됨, 또는 전에 이미 저장돼 있음)</li>
+      <li><b class="g-warn">⚠</b> 확인이 필요해요 (예: 사유칸은 직접 입력)</li>
+      <li><b class="g-err">✗</b> 안 들어갔어요. <b>꼭 확인할 것</b> 목록을 누르면 나이스 그 날짜·그 학생 줄로 가요.</li>
+      <li><b>참고: 교과 선생님이 먼저 체크한 칸</b>: 교과 선생님이 해 둔 '/' 위에는 담임 출결로 덮어써요. 맞는지만 봐 주세요.</li>
+    </ul>
+    <h3>처음 설치하기 (한 번만)</h3>
+    <ol>
+      <li>아래 <b>[내려받기]</b>를 누르고, 받은 비밀번호를 넣어 <b>칼퇴쌤-나이스확장.zip</b> 파일을 받아요.</li>
       <li>받은 파일을 오른쪽 클릭 → <b>압축 풀기(모두 압축 풀기)</b>. 풀린 폴더는 <b>문서</b>처럼 <b>안 지울 곳</b>에 두세요. 폴더를 지우면 확장 프로그램도 꺼져요.</li>
       <li>크롬 주소창에 <code>chrome://extensions</code> 를 붙여넣고 Enter. <button type="button" class="linkbtn" id="extCopyUrl">주소 복사</button></li>
       <li>오른쪽 위 <b>개발자 모드</b>를 켜요.</li>
       <li>왼쪽 위 <b>[압축해제된 확장 프로그램을 로드합니다]</b>를 누르고, 2번에서 푼 폴더를 골라요.</li>
-      <li>목록에 <b>칼퇴쌤 - 나이스 입력</b>이 생기면 끝. 이 페이지를 <b>새로고침(F5)</b> 하면 홈에 "설치돼 있어요"가 떠요.</li>
-    </ol>
-    <h3>쓰는 법</h3>
-    <ol>
-      <li>웹앱 <b>월말·나이스</b>에서 기간을 고르고 <b>[확장 프로그램으로 보내기]</b>.</li>
-      <li>나이스에 직접 로그인 → <b>일일출결관리(담임)</b> 화면을 열면 오른쪽 아래에 입력 창이 떠요.</li>
-      <li>날짜마다 조회·입력·저장까지 해 줘요. 나이스 화면에서 확인한 뒤 <b>[출결마감]은 선생님이 직접</b> 누르세요.</li>
+      <li>목록에 <b>칼퇴쌤 출결 자동 입력</b>이 생기면 끝. 이 페이지를 <b>새로고침(F5)</b> 하면 홈에 "설치돼 있어요"가 떠요.</li>
     </ol>
     <h3>새 버전이 나오면</h3>
     <ol>
@@ -959,6 +970,8 @@ details.adv[open] summary::before{content:"▾ "}
       <li>처음 풀었던 <b>같은 폴더에 덮어써서</b> 압축을 풀어요.</li>
       <li><code>chrome://extensions</code> 에서 칼퇴쌤의 <b>새로고침(↻)</b> 버튼을 누르고, 이 페이지와 나이스 탭도 새로고침.</li>
     </ol>
+    <h3>잘 안 될 때</h3>
+    <p class="note" style="margin-top:6px">칼퇴쌤 창 맨 아래 <b>[도구] → [화면 구조 저장]</b>으로 받은 파일과, <b>[자세한 기록]</b>의 ✗ 줄을 의견 보내기로 알려 주세요. 학생 이름은 가려져요.</p>
     <p class="note">⚠ 학교 PC는 개발자 모드가 막혀 있을 수 있어요. 학교·교육청의 정보보안 지침을 먼저 확인해 주세요.<br>보낸 출결은 선생님 크롬 안에만 잠시 보관되고 24시간 뒤 저절로 지워져요.</p>
     <div class="gbtns">
       <a class="btn primary extDl" href="#" role="button">내려받기</a>
@@ -2509,6 +2522,9 @@ $("fbSend").addEventListener("click",function(){
 });
 /* 새 기능을 올릴 때마다 맨 위에 한 덩어리 추가 (날짜가 버전 역할) */
 var NEWS=[
+  {d:"2026-12-29",items:[
+    "<b>나이스 확장 프로그램 0.5.2</b>: 나이스 화면이 바뀌어 자동 입력이 안 되던 문제와, [시작]이나 [확인할 것]을 눌렀을 때 날짜만 바뀌고 [조회]가 안 눌려 그 날짜로 안 가던 문제를 고쳤어요. 교과 선생님이 먼저 '/'를 해 둔 칸 때문에 질병결석 등이 안 들어가던 문제도 고쳤어요. 입력 창도 더 알아보기 쉽게 바꿨어요(학생마다 ✓·⚠·✗ 표시). 홈의 <b>[내려받기]</b> → 처음 풀었던 폴더에 덮어쓰기 → <code>chrome://extensions</code>에서 새로고침(↻)."
+  ]},
   {d:"2026-12-28 오후",items:[
     "출결 입력 칸의 <b>메모</b>가 나이스처럼 <b>사유</b>로 바뀌었어요. 여기 적은 사유는 <b>미인정이어도</b> 나이스 사유칸에 그대로 들어가요.",
     "<b>🙈 사생활 가리개</b> 카드에 <b>예시 화면</b>을 넣었어요. 어떻게 보이는지 미리 확인해 보세요.",
@@ -2992,7 +3008,7 @@ $("btnSendExt").addEventListener("click",function(){
 });
 window.addEventListener("message",function(ev){
   if(ev.source!==window||!ev.data||ev.data.source!=="teacher-helper-ext")return;
-  if(ev.data.type==="HELLO"){extReady=true;$("btnSendExt").hidden=false;$("extHint").innerHTML="✅ 확장 프로그램이 연결돼 있습니다. 보낸 뒤 나이스 <b>일일출결관리(담임)</b> 화면을 열면 오른쪽 아래에 입력 창이 뜹니다. 날짜마다 [조회]·입력·[저장]까지 하고, [출결마감]은 선생님이 확인 뒤 직접 누릅니다."+(verLess(ev.data.version,EXT_VER)?' <b style="color:var(--absent)">🔔 새 버전('+EXT_VER+')이 나왔어요. <button type="button" class="linkbtn extGuide">업데이트 방법</button></b>':"");renderExtCard(ev.data.version)}
+  if(ev.data.type==="HELLO"){extReady=true;$("btnSendExt").hidden=false;$("extHint").innerHTML="✅ 확장 프로그램이 연결돼 있어요.<br><b>①</b> 기간을 고르고 [확장 프로그램으로 보내기] → <b>②</b> 나이스 <b>학급담임 &gt; 출결관리</b> 화면을 열면 오른쪽 아래에 입력 창이 떠요 → <b>③</b> [▶ 입력하고 저장]. [출결마감]은 선생님이 확인 뒤 직접 눌러요. <button type=\"button\" class=\"linkbtn extGuide\">설명서</button>"+(verLess(ev.data.version,EXT_VER)?' <b style="color:var(--absent)">🔔 새 버전('+EXT_VER+')이 나왔어요. <button type="button" class="linkbtn extGuide">업데이트 방법</button></b>':"");renderExtCard(ev.data.version)}
   if(ev.data.type==="ACK")toast(ev.data.count+"일치 출결을 확장 프로그램에 보냈습니다. 나이스 탭으로 가세요");
 });
 window.postMessage({source:"teacher-helper",type:"PING"},location.origin);
@@ -3000,7 +3016,7 @@ setTimeout(function(){if(!extReady)window.postMessage({source:"teacher-helper",t
 
 /* ---------- 확장 프로그램 내려받기 · 설명서 ----------
    확장을 고치면: 칼퇴쌤/ext_build.py 실행 → web/neis-ext.bin(비밀번호로 잠긴 파일)을 올리고 EXT_VER 를 manifest 버전으로 바꾼다 */
-var EXT_VER="0.5.1";
+var EXT_VER="0.5.2";
 function verLess(a,b){
   a=String(a||"0").split(".");b=String(b||"0").split(".");
   for(var i=0;i<Math.max(a.length,b.length);i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x<y}
